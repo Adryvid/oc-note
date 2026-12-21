@@ -83,7 +83,7 @@
       background-color: var(--border-input);
     }
 
-    /* Bolinha & Janelinha de Cor Secundária */
+    /* Bolinha & Janelinha Vertical de Cor Secundária */
     .theme-wrapper {
       position: relative;
       display: flex;
@@ -110,15 +110,17 @@
       display: none;
       position: absolute;
       top: calc(100% + 10px);
-      right: 0;
+      right: 50%;
+      transform: translateX(50%);
+      flex-direction: column-reverse;
       align-items: center;
-      gap: 7px;
+      gap: 8px;
       background-color: var(--bg-panel);
       border: 1px solid var(--accent);
-      padding: 8px 10px;
-      border-radius: 10px;
+      padding: 10px 8px;
+      border-radius: 12px;
       box-shadow: 0 8px 22px rgba(0, 0, 0, 0.65);
-      z-index: 200;
+      z-index: 300;
     }
 
     .theme-picker.open {
@@ -126,8 +128,8 @@
     }
 
     .color-dot {
-      width: 20px;
-      height: 20px;
+      width: 22px;
+      height: 22px;
       border-radius: 50%;
       border: 2px solid transparent;
       cursor: pointer;
@@ -146,8 +148,8 @@
     }
 
     #custom-color-input {
-      width: 22px;
-      height: 22px;
+      width: 24px;
+      height: 24px;
       border: none;
       background: transparent;
       cursor: pointer;
@@ -296,7 +298,7 @@
       border: none;
       color: #6b7280;
       cursor: pointer;
-      font-size: 0.9rem;
+      font-size: 0.85rem;
       padding: 4px 6px;
       border-radius: 4px;
     }
@@ -405,21 +407,8 @@
       color: var(--text-main);
       padding: 6px 8px;
       font-size: 0.85rem;
-      width: 115px;
+      width: 130px;
       outline: none;
-    }
-
-    .cast-item input.cast-emoji-input {
-      background: transparent;
-      border: none;
-      border-left: 1px solid var(--border);
-      color: var(--text-main);
-      padding: 6px 4px;
-      font-size: 0.95rem;
-      width: 38px;
-      text-align: center;
-      outline: none;
-      cursor: pointer;
     }
 
     .btn-cast-remove {
@@ -427,8 +416,8 @@
       border: none;
       color: #6b7280;
       cursor: pointer;
-      font-size: 0.85rem;
-      padding: 2px 5px;
+      font-size: 0.9rem;
+      padding: 2px 6px;
       border-radius: 4px;
     }
 
@@ -465,6 +454,18 @@
       gap: 6px;
       box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
       animation: fadeIn 0.2s ease;
+      transition: opacity 0.2s, border-color 0.2s, background-color 0.2s;
+    }
+
+    .message-card.seen {
+      opacity: 0.45;
+      border-left-color: #4b5563;
+      background-color: #161620;
+    }
+
+    .message-card.seen .msg-speech,
+    .message-card.seen .msg-action {
+      text-decoration: line-through;
     }
 
     @keyframes fadeIn {
@@ -476,17 +477,52 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 10px;
+    }
+
+    .msg-name-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .msg-check {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 19px;
+      height: 19px;
+      border: 2px solid var(--border-input);
+      border-radius: 4px;
+      background-color: var(--bg-main);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .msg-check:hover {
+      border-color: var(--accent);
+    }
+
+    .msg-check:checked {
+      background-color: var(--accent-btn);
+      border-color: var(--accent);
+    }
+
+    .msg-check:checked::after {
+      content: '✓';
+      color: #ffffff;
+      font-size: 0.8rem;
+      font-weight: bold;
+      line-height: 1;
     }
 
     .msg-name {
       font-weight: bold;
       font-size: 1.05rem;
       color: var(--accent-soft);
-    }
-
-    .msg-emoji {
-      margin-left: 4px;
-      font-size: 1.05rem;
     }
 
     .msg-meta {
@@ -522,6 +558,7 @@
       color: var(--text-muted);
       font-size: 0.92rem;
       white-space: pre-wrap;
+      padding-left: 29px;
     }
 
     .msg-speech {
@@ -529,6 +566,7 @@
       font-size: 1rem;
       line-height: 1.4;
       white-space: pre-wrap;
+      padding-left: 29px;
     }
 
     /* Formulário Inferior */
@@ -542,7 +580,7 @@
       max-width: 900px;
       margin: 0 auto;
       display: grid;
-      grid-template-columns: 1fr 64px 140px;
+      grid-template-columns: 1fr 140px;
       gap: 10px;
     }
 
@@ -554,13 +592,6 @@
 
     .name-wrapper input {
       width: 100%;
-    }
-
-    #input-emoji {
-      text-align: center;
-      font-size: 1.1rem;
-      padding: 8px 4px;
-      cursor: pointer;
     }
 
     #oc-dropdown {
@@ -589,9 +620,6 @@
       cursor: pointer;
       font-size: 0.92rem;
       color: var(--text-main);
-      display: flex;
-      align-items: center;
-      gap: 8px;
       transition: background 0.15s;
     }
 
@@ -660,107 +688,31 @@
       display: none;
     }
 
-    /* ================= SELETOR DE EMOJIS FLUTUANTE ================= */
-    #emoji-picker {
-      display: none;
-      position: fixed;
-      width: 310px;
-      max-width: calc(100vw - 20px);
-      background-color: var(--bg-panel);
-      border: 1px solid var(--accent);
-      border-radius: 10px;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.7);
-      z-index: 9999;
-      overflow: hidden;
-      flex-direction: column;
-    }
-
-    #emoji-picker.open {
-      display: flex;
-    }
-
-    .emoji-picker-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 8px 10px;
-      background-color: var(--bg-sub);
-      border-bottom: 1px solid var(--border);
-      font-size: 0.82rem;
-      color: var(--accent-soft);
-      font-weight: bold;
-    }
-
-    .emoji-picker-actions {
-      display: flex;
-      gap: 6px;
-    }
-
-    .emoji-picker-actions button {
-      background-color: var(--border);
-      color: var(--text-main);
-      border: none;
-      padding: 3px 8px;
-      border-radius: 5px;
-      font-size: 0.75rem;
-      cursor: pointer;
-    }
-
-    .emoji-picker-actions button:hover {
-      background-color: var(--border-input);
-    }
-
-    .emoji-tabs {
-      display: flex;
-      background-color: #161620;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .emoji-tab {
-      flex: 1;
-      background: transparent;
-      border: none;
-      padding: 7px 0;
-      font-size: 1.05rem;
-      cursor: pointer;
-      border-bottom: 2px solid transparent;
-      transition: background 0.15s;
-    }
-
-    .emoji-tab:hover {
-      background-color: #252536;
-    }
-
-    .emoji-tab.active {
-      background-color: #252536;
-      border-bottom-color: var(--accent);
-    }
-
-    .emoji-grid {
-      display: grid;
-      grid-template-columns: repeat(7, 1fr);
-      gap: 4px;
-      padding: 8px;
-      max-height: 210px;
-      overflow-y: auto;
-    }
-
-    .emoji-btn {
-      background: transparent;
-      border: none;
-      font-size: 1.25rem;
-      padding: 5px 0;
-      border-radius: 6px;
-      cursor: pointer;
-      transition: background 0.12s, transform 0.12s;
-    }
-
-    .emoji-btn:hover {
-      background-color: var(--accent-btn);
-      transform: scale(1.15);
-    }
-
     @media (max-width: 600px) {
+      header {
+        padding: 12px 14px;
+      }
+      .theme-picker {
+        position: fixed;
+        bottom: 20px;
+        left: 50%;
+        top: auto;
+        right: auto;
+        transform: translateX(-50%);
+        flex-direction: column-reverse;
+        padding: 12px 16px;
+        gap: 10px;
+        width: auto;
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.85);
+      }
+      .color-dot {
+        width: 28px;
+        height: 28px;
+      }
+      #custom-color-input {
+        width: 30px;
+        height: 30px;
+      }
       .create-room-bar {
         flex-direction: column;
       }
@@ -768,10 +720,7 @@
         padding: 12px;
       }
       #script-form {
-        grid-template-columns: 1fr 56px;
-      }
-      #input-time {
-        grid-column: 1 / -1;
+        grid-template-columns: 1fr;
       }
       .full-row {
         flex-direction: column;
@@ -780,7 +729,7 @@
         padding: 12px;
       }
       .cast-item input.cast-name-input {
-        width: 95px;
+        width: 110px;
       }
     }
   </style>
@@ -790,11 +739,11 @@
   <header>
     <div class="header-left">
       <button id="btn-back" class="btn-back" style="display: none;" onclick="voltarParaSalas()">← Salas</button>
-      <h1 id="header-title">📓 OC Note</h1>
+      <h1 id="header-title">OC Note</h1>
     </div>
 
     <div class="header-right">
-      <!-- Bolinha que abre/fecha a janelinha de Cor Secundária -->
+      <!-- Bolinha que abre/fecha a janelinha vertical de Cor Secundária -->
       <div class="theme-wrapper" id="theme-wrapper">
         <button type="button" id="theme-toggle-btn" title="Mudar cor secundária do OC Note"></button>
         <div class="theme-picker" id="theme-picker">
@@ -811,15 +760,15 @@
 
       <!-- Botões do Menu de Salas (Backup Completo) -->
       <div class="header-actions" id="rooms-actions">
-        <button class="btn-backup" onclick="exportarBackup()" title="Salva todas as salas e cenas em um arquivo">💾 Salvar Backup</button>
-        <button onclick="document.getElementById('import-file').click()" title="Carrega um backup salvo anteriormente">📂 Abrir Backup</button>
+        <button class="btn-backup" onclick="exportarBackup()" title="Salva todas as salas e cenas em um arquivo">Salvar Backup</button>
+        <button onclick="document.getElementById('import-file').click()" title="Carrega um backup salvo anteriormente">Abrir Backup</button>
         <input type="file" id="import-file" accept=".json" style="display: none;" onchange="importarBackup(event)" />
       </div>
 
       <!-- Botões dentro da Sala de Roteiro -->
       <div class="header-actions" id="script-actions" style="display: none;">
-        <button id="btn-edit-cast" style="display: none;" onclick="abrirElenco()">🎭 Editar Elenco</button>
-        <button class="btn-download" onclick="baixarRoteiro()">📥 Baixar .txt</button>
+        <button id="btn-edit-cast" style="display: none;" onclick="abrirElenco()">Editar Elenco</button>
+        <button class="btn-download" onclick="baixarRoteiro()">Baixar .txt</button>
       </div>
     </div>
   </header>
@@ -840,10 +789,10 @@
     <div id="cast-panel">
       <div class="cast-inner">
         <div class="cast-header">
-          <span class="cast-title" id="cast-title">🎭 Elenco (OCs)</span>
+          <span class="cast-title" id="cast-title">Elenco (OCs)</span>
           <div class="cast-controls">
             <button type="button" class="btn-cast-add" onclick="adicionarCaixaOC()">+ Adicionar</button>
-            <button type="button" class="btn-cast-done" onclick="concluirElenco()">✅ Pronto</button>
+            <button type="button" class="btn-cast-done" onclick="concluirElenco()">Pronto</button>
           </div>
         </div>
         <div id="cast-list"></div>
@@ -858,7 +807,6 @@
           <input type="text" id="input-nome" placeholder="Nome (clique para escolher OC)" autocomplete="off" required />
           <div id="oc-dropdown"></div>
         </div>
-        <input type="text" id="input-emoji" placeholder="😄" title="Clique para escolher um emoji" maxlength="8" />
         <input type="text" id="input-time" placeholder="Time (ex: 01:25)" required />
 
         <div class="full-row">
@@ -874,19 +822,6 @@
       </form>
     </section>
   </section>
-
-  <!-- Janelinha Flutuante de Emojis -->
-  <div id="emoji-picker">
-    <div class="emoji-picker-header">
-      <span>Escolha um emoji</span>
-      <div class="emoji-picker-actions">
-        <button type="button" onclick="limparEmojiAtual()">Limpar</button>
-        <button type="button" onclick="fecharEmojiPicker()">✖</button>
-      </div>
-    </div>
-    <div class="emoji-tabs" id="emoji-tabs"></div>
-    <div class="emoji-grid" id="emoji-grid"></div>
-  </div>
 
   <script>
     const roomsView = document.getElementById('rooms-view');
@@ -909,15 +844,10 @@
     const chatContainer = document.getElementById('chat-container');
     const errorMsg = document.getElementById('error-msg');
     const inputNome = document.getElementById('input-nome');
-    const inputEmoji = document.getElementById('input-emoji');
     const ocDropdown = document.getElementById('oc-dropdown');
     const inputAcao = document.getElementById('input-acao');
     const inputFalas = document.getElementById('input-falas');
     const inputTime = document.getElementById('input-time');
-
-    const emojiPicker = document.getElementById('emoji-picker');
-    const emojiTabs = document.getElementById('emoji-tabs');
-    const emojiGrid = document.getElementById('emoji-grid');
 
     const themeWrapper = document.getElementById('theme-wrapper');
     const themeToggleBtn = document.getElementById('theme-toggle-btn');
@@ -1006,13 +936,7 @@
         id: Date.now().toString(),
         nome: 'Roteiro Anterior',
         itens: antigo,
-        personagens: [
-          { nome: '', emoji: '' },
-          { nome: '', emoji: '' },
-          { nome: '', emoji: '' },
-          { nome: '', emoji: '' },
-          { nome: '', emoji: '' }
-        ],
+        personagens: [{ nome: '' }, { nome: '' }, { nome: '' }, { nome: '' }, { nome: '' }],
         elencoPronto: false
       });
       localStorage.setItem('roteiroGachaSalas', JSON.stringify(salas));
@@ -1020,18 +944,12 @@
 
     function garantirElenco(sala) {
       if (!Array.isArray(sala.personagens)) {
-        sala.personagens = [
-          { nome: '', emoji: '' },
-          { nome: '', emoji: '' },
-          { nome: '', emoji: '' },
-          { nome: '', emoji: '' },
-          { nome: '', emoji: '' }
-        ];
+        sala.personagens = [{ nome: '' }, { nome: '' }, { nome: '' }, { nome: '' }, { nome: '' }];
       } else {
         sala.personagens = sala.personagens.map(p =>
           typeof p === 'string'
-            ? { nome: p, emoji: '' }
-            : { nome: p?.nome || '', emoji: p?.emoji || '' }
+            ? { nome: p }
+            : { nome: p?.nome || '' }
         );
       }
       if (typeof sala.elencoPronto !== 'boolean') {
@@ -1060,152 +978,6 @@
     function getSalaAtual() {
       return salas.find(s => s.id === salaAtualId);
     }
-
-    /* ================= SELETOR DE EMOJIS ================= */
-    const CATEGORIAS_EMOJI = [
-      {
-        icone: '😀',
-        nome: 'Rostos',
-        emojis: [
-          '😀','😃','😄','😁','😆','😅','🤣','😂','🙂','🙃','😉','😊','😇','🥰','😍','🤩','😘','😗','😋','😛','😜','🤪','😝','🤑','🤗','🤭','🤫','🤔','🤐','🤨','😐','😑','😶','😏','😒','🙄','😬','😮‍💨','😌','😔','😪','😴','😷','🤒','🤕','🤢','🤮','🥵','🥶','🥴','😵','🤯','🤠','🥳','😎','🤓','🧐','😕','😟','🙁','😮','😯','😲','😳','🥺','😦','😧','😨','😰','😥','😢','😭','😱','😖','😣','😞','😓','😩','😫','🥱','😤','😡','😠','🤬','😈','👿','💀','☠️','🤡','👹','👺','👻','👽','👾','🤖'
-        ]
-      },
-      {
-        icone: '❤️',
-        nome: 'Corações & Gestos',
-        emojis: [
-          '❤️','🧡','💛','💚','💙','💜','🖤','🤍','🤎','💔','❣️','💕','💞','💓','💗','💖','💘','💝','👋','🤚','🖐️','✋','🖖','👌','🤌','🤏','✌️','🤞','🤟','🤘','🤙','👈','👉','👆','👇','☝️','👍','👎','✊','👊','🤛','🤜','👏','🙌','👐','🤲','🤝','🙏','💪','👀','👁️','👅','👄','💋','💢','💥','💫','💦','💨','💤'
-        ]
-      },
-      {
-        icone: '⚡',
-        nome: 'Poder & Símbolos',
-        emojis: [
-          '🔥','⚡','✨','🌟','⭐','☀️','🌙','❄️','💧','🌊','🌪️','☄️','🌈','☁️','⚔️','🗡️','🛡️','🏹','💣','🧨','👑','💎','🔮','🧿','🎭','🎬','🎤','🎧','🎵','🎶','⚠️','❗','❓','💯','✅','❌','🚫','⭕','🔴','🟠','🟡','🟢','🔵','🟣','⚫','⚪','🔶','🔷','🔺','🔻','♻️','🔱','⚜️'
-        ]
-      },
-      {
-        icone: '🐺',
-        nome: 'Animais',
-        emojis: [
-          '🐶','🐱','🐭','🐹','🐰','🦊','🐻','🐼','🐻‍❄️','🐨','🐯','🦁','🐮','🐷','🐸','🐵','🐔','🐧','🐦','🐤','🦆','🦅','🦉','🦇','🐺','🐗','🐴','🦄','🐝','🦋','🐌','🐞','🐜','🕷️','🦂','🐢','🐍','🦎','🦖','🦕','🐙','🦑','🦈','🐳','🐬','🐟','🐉','🐲','🐾','🌹','🌸','🌺','🌻','🌼','🌷','🍀','🍁','🍂','🌿'
-        ]
-      },
-      {
-        icone: '🎮',
-        nome: 'Objetos',
-        emojis: [
-          '🎮','🕹️','🎲','🎯','🏆','🥇','🥈','🥉','⚽','🏀','🏈','⚾','🎾','🏐','📱','💻','🖥️','⌚','📷','🎧','📢','🔔','🔕','📚','📖','✏️','📝','💰','💵','💳','🔑','🔒','🔓','💡','🔦','🕯️','🎁','🎈','🎉','🎊','🍕','🍔','🍟','🌭','🍿','🍩','🍪','🎂','🍰','🍫','🍬','🍭','☕','🍵','🥤','🧃','🍺','🍷'
-        ]
-      }
-    ];
-
-    let targetEmojiInput = null;
-    let onEmojiSelectCallback = null;
-    let categoriaAtiva = 0;
-
-    function inicializarEmojiPicker() {
-      emojiTabs.innerHTML = '';
-      CATEGORIAS_EMOJI.forEach((cat, idx) => {
-        const tab = document.createElement('button');
-        tab.type = 'button';
-        tab.className = 'emoji-tab' + (idx === categoriaAtiva ? ' active' : '');
-        tab.title = cat.nome;
-        tab.textContent = cat.icone;
-        tab.onclick = (e) => {
-          e.stopPropagation();
-          categoriaAtiva = idx;
-          renderizarAbaEmojis();
-        };
-        emojiTabs.appendChild(tab);
-      });
-      renderizarAbaEmojis();
-    }
-
-    function renderizarAbaEmojis() {
-      const tabs = emojiTabs.querySelectorAll('.emoji-tab');
-      tabs.forEach((t, i) => t.classList.toggle('active', i === categoriaAtiva));
-
-      emojiGrid.innerHTML = '';
-      const lista = CATEGORIAS_EMOJI[categoriaAtiva].emojis;
-      lista.forEach(em => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'emoji-btn';
-        btn.textContent = em;
-        btn.onclick = (e) => {
-          e.stopPropagation();
-          if (targetEmojiInput) {
-            targetEmojiInput.value = em;
-            if (typeof onEmojiSelectCallback === 'function') {
-              onEmojiSelectCallback(em);
-            }
-          }
-          fecharEmojiPicker();
-        };
-        emojiGrid.appendChild(btn);
-      });
-    }
-
-    function abrirEmojiPicker(inputEl, callback) {
-      targetEmojiInput = inputEl;
-      onEmojiSelectCallback = callback;
-      emojiPicker.classList.add('open');
-
-      const rect = inputEl.getBoundingClientRect();
-      const pickerWidth = 310;
-      const pickerHeight = 295;
-
-      let left = rect.left + (rect.width / 2) - (pickerWidth / 2);
-      if (left < 10) left = 10;
-      if (left + pickerWidth > window.innerWidth - 10) {
-        left = window.innerWidth - pickerWidth - 10;
-      }
-
-      let top;
-      if (rect.top > pickerHeight + 16) {
-        top = rect.top - pickerHeight - 8;
-      } else {
-        top = rect.bottom + 8;
-      }
-      if (top < 10) top = 10;
-
-      emojiPicker.style.left = `${left}px`;
-      emojiPicker.style.top = `${top}px`;
-    }
-
-    function fecharEmojiPicker() {
-      emojiPicker.classList.remove('open');
-      targetEmojiInput = null;
-      onEmojiSelectCallback = null;
-    }
-
-    function limparEmojiAtual() {
-      if (targetEmojiInput) {
-        targetEmojiInput.value = '';
-        if (typeof onEmojiSelectCallback === 'function') {
-          onEmojiSelectCallback('');
-        }
-      }
-      fecharEmojiPicker();
-    }
-
-    document.addEventListener('click', (e) => {
-      if (
-        emojiPicker.classList.contains('open') &&
-        !emojiPicker.contains(e.target) &&
-        e.target !== targetEmojiInput
-      ) {
-        fecharEmojiPicker();
-      }
-    });
-
-    inputEmoji.addEventListener('click', (e) => {
-      e.stopPropagation();
-      abrirEmojiPicker(inputEmoji, null);
-    });
-
-    inicializarEmojiPicker();
 
     /* ================= BACKUP COMPLETO (.JSON) ================= */
     function exportarBackup() {
@@ -1271,7 +1043,7 @@
     /* ================= FUNÇÕES DO ELENCO (OCs) ================= */
     function atualizarTituloElenco(sala) {
       const preenchidos = sala.personagens.filter(p => p.nome.trim() !== '').length;
-      castTitle.textContent = `🎭 Elenco (OCs) — ${preenchidos}/${sala.personagens.length}`;
+      castTitle.textContent = `Elenco (OCs) — ${preenchidos}/${sala.personagens.length}`;
     }
 
     function aplicarVisibilidadeElenco(sala) {
@@ -1306,25 +1078,6 @@
           atualizarTituloElenco(sala);
         };
 
-        const inputOCEmoji = document.createElement('input');
-        inputOCEmoji.type = 'text';
-        inputOCEmoji.className = 'cast-emoji-input';
-        inputOCEmoji.placeholder = '😄';
-        inputOCEmoji.title = 'Clique para escolher o emoji do personagem';
-        inputOCEmoji.maxLength = 8;
-        inputOCEmoji.value = oc.emoji;
-        inputOCEmoji.oninput = (e) => {
-          sala.personagens[index].emoji = e.target.value;
-          salvarLocal();
-        };
-        inputOCEmoji.onclick = (e) => {
-          e.stopPropagation();
-          abrirEmojiPicker(inputOCEmoji, (novoEmoji) => {
-            sala.personagens[index].emoji = novoEmoji;
-            salvarLocal();
-          });
-        };
-
         const btnRemove = document.createElement('button');
         btnRemove.type = 'button';
         btnRemove.className = 'btn-cast-remove';
@@ -1333,7 +1086,6 @@
         btnRemove.onclick = () => removerCaixaOC(index);
 
         item.appendChild(inputOCNome);
-        item.appendChild(inputOCEmoji);
         item.appendChild(btnRemove);
         castList.appendChild(item);
       });
@@ -1345,7 +1097,7 @@
       const sala = getSalaAtual();
       if (!sala) return;
       garantirElenco(sala);
-      sala.personagens.push({ nome: '', emoji: '' });
+      sala.personagens.push({ nome: '' });
       salvarLocal();
       renderizarElenco();
       const inputs = castList.querySelectorAll('.cast-name-input');
@@ -1366,7 +1118,6 @@
       sala.elencoPronto = true;
       salvarLocal();
       aplicarVisibilidadeElenco(sala);
-      fecharEmojiPicker();
       inputNome.focus();
     }
 
@@ -1397,12 +1148,10 @@
       ocsValidos.forEach(oc => {
         const opt = document.createElement('div');
         opt.className = 'oc-option';
-        const icone = oc.emoji.trim() ? escapeHTML(oc.emoji.trim()) : '👤';
-        opt.innerHTML = `<span>${escapeHTML(oc.nome.trim())}</span> <span>${icone}</span>`;
+        opt.textContent = oc.nome.trim();
         opt.onmousedown = (e) => {
           e.preventDefault();
           inputNome.value = oc.nome.trim();
-          inputEmoji.value = oc.emoji.trim();
           ocDropdown.classList.remove('open');
         };
         ocDropdown.appendChild(opt);
@@ -1442,10 +1191,10 @@
         const textoQtd = qtd === 1 ? '1 cena' : `${qtd} cenas`;
 
         card.innerHTML = `
-          <div class="room-title">🎬 ${escapeHTML(sala.nome)}</div>
+          <div class="room-title">${escapeHTML(sala.nome)}</div>
           <div class="room-footer">
             <span>${textoQtd}</span>
-            <button class="room-delete" title="Apagar sala" onclick="event.stopPropagation(); apagarSala('${sala.id}')">🗑️ Apagar</button>
+            <button class="room-delete" title="Apagar sala" onclick="event.stopPropagation(); apagarSala('${sala.id}')">Apagar</button>
           </div>
         `;
 
@@ -1462,13 +1211,7 @@
         id: Date.now().toString(),
         nome: nome,
         itens: [],
-        personagens: [
-          { nome: '', emoji: '' },
-          { nome: '', emoji: '' },
-          { nome: '', emoji: '' },
-          { nome: '', emoji: '' },
-          { nome: '', emoji: '' }
-        ],
+        personagens: [{ nome: '' }, { nome: '' }, { nome: '' }, { nome: '' }, { nome: '' }],
         elencoPronto: false
       };
 
@@ -1499,7 +1242,7 @@
       btnBack.style.display = 'inline-block';
       roomsActions.style.display = 'none';
       scriptActions.style.display = 'flex';
-      headerTitle.textContent = `🎬 ${sala.nome}`;
+      headerTitle.textContent = sala.nome;
 
       aplicarVisibilidadeElenco(sala);
       renderizarElenco();
@@ -1508,39 +1251,47 @@
 
     function voltarParaSalas() {
       salaAtualId = null;
-      fecharEmojiPicker();
       scriptView.style.display = 'none';
       roomsView.style.display = 'block';
       btnBack.style.display = 'none';
       roomsActions.style.display = 'flex';
       scriptActions.style.display = 'none';
       btnEditCast.style.display = 'none';
-      headerTitle.textContent = '📓 OC Note';
+      headerTitle.textContent = 'OC Note';
 
       renderizarSalas();
     }
 
     /* ================= FUNÇÕES DO ROTEIRO ================= */
+    function alternarVisto(index) {
+      const sala = getSalaAtual();
+      if (!sala || !sala.itens[index]) return;
+      sala.itens[index].visto = !sala.itens[index].visto;
+      salvarLocal();
+      renderizarRoteiro();
+    }
+
     function renderizarRoteiro() {
       const sala = getSalaAtual();
       chatContainer.innerHTML = '';
 
       if (!sala || sala.itens.length === 0) {
-        chatContainer.innerHTML = '<p class="empty-msg">Nenhuma cena postada nesta sala ainda. Preencha as 4 barras abaixo!</p>';
+        chatContainer.innerHTML = '<p class="empty-msg">Nenhuma cena postada nesta sala ainda. Preencha as barras abaixo!</p>';
         return;
       }
 
       sala.itens.forEach((item, index) => {
         const card = document.createElement('div');
-        card.className = 'message-card';
-
-        const emojiHtml = item.emoji ? `<span class="msg-emoji">${escapeHTML(item.emoji)}</span>` : '';
+        card.className = 'message-card' + (item.visto ? ' seen' : '');
 
         card.innerHTML = `
           <div class="msg-header">
-            <span class="msg-name">${escapeHTML(item.nome)}${emojiHtml}</span>
+            <div class="msg-name-group">
+              <input type="checkbox" class="msg-check" title="Marcar como visto" ${item.visto ? 'checked' : ''} onchange="alternarVisto(${index})" />
+              <span class="msg-name">${escapeHTML(item.nome)}</span>
+            </div>
             <div class="msg-meta">
-              <span class="msg-time">⏱ ${escapeHTML(item.time)}</span>
+              <span class="msg-time">${escapeHTML(item.time)}</span>
               <button class="btn-delete" title="Apagar fala" onclick="apagarItem(${index})">✖</button>
             </div>
           </div>
@@ -1560,7 +1311,6 @@
       if (!sala) return;
 
       const nome = inputNome.value.trim();
-      const emoji = inputEmoji.value.trim();
       const acao = inputAcao.value.trim();
       const falas = inputFalas.value.trim();
       const time = inputTime.value.trim();
@@ -1571,14 +1321,12 @@
       }
 
       errorMsg.style.display = 'none';
-      fecharEmojiPicker();
 
-      sala.itens.push({ nome, emoji, acao, falas, time });
+      sala.itens.push({ nome, acao, falas, time, visto: false });
       salvarLocal();
       renderizarRoteiro();
 
       inputNome.value = '';
-      inputEmoji.value = '';
       inputAcao.value = '';
       inputFalas.value = '';
       inputTime.value = '';
@@ -1602,8 +1350,8 @@
 
       const conteudo = sala.itens
         .map(i => {
-          const nomeComEmoji = i.emoji ? `${i.nome} ${i.emoji}` : i.nome;
-          return `[${i.time}] ${nomeComEmoji} (*${i.acao}*): "${i.falas}"`;
+          const check = i.visto ? '[✓] ' : '';
+          return `${check}[${i.time}] ${i.nome} (*${i.acao}*): "${i.falas}"`;
         })
         .join('\n\n');
 
