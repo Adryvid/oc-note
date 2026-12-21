@@ -1,0 +1,1630 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OC Note</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" href="icon.png" />
+  <meta name="theme-color" content="#1e1e2a" />
+  <style>
+    :root {
+      --accent: #a78bfa;
+      --accent-soft: #c4b5fd;
+      --accent-btn: #7c3aed;
+      --accent-btn-hover: #6d28d9;
+      --bg-main: #121218;
+      --bg-panel: #1e1e2a;
+      --bg-sub: #181822;
+      --border: #2e2e40;
+      --border-input: #3f3f58;
+      --text-main: #f0f0f5;
+      --text-muted: #9ca3af;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+    }
+
+    /* Cabeçalho */
+    header {
+      background-color: var(--bg-panel);
+      padding: 14px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid var(--border);
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    header h1 {
+      font-size: 1.25rem;
+      color: var(--accent);
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .btn-back {
+      background-color: var(--border);
+      color: var(--text-main);
+      border: none;
+      padding: 7px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: bold;
+      transition: background 0.2s;
+    }
+
+    .btn-back:hover {
+      background-color: var(--border-input);
+    }
+
+    /* Bolinha & Janelinha de Cor Secundária */
+    .theme-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    #theme-toggle-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: 2px solid #ffffff;
+      background-color: var(--accent);
+      cursor: pointer;
+      box-shadow: 0 0 8px rgba(0, 0, 0, 0.45);
+      transition: transform 0.15s;
+      padding: 0;
+    }
+
+    #theme-toggle-btn:hover {
+      transform: scale(1.12);
+    }
+
+    .theme-picker {
+      display: none;
+      position: absolute;
+      top: calc(100% + 10px);
+      right: 0;
+      align-items: center;
+      gap: 7px;
+      background-color: var(--bg-panel);
+      border: 1px solid var(--accent);
+      padding: 8px 10px;
+      border-radius: 10px;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.65);
+      z-index: 200;
+    }
+
+    .theme-picker.open {
+      display: flex;
+    }
+
+    .color-dot {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      cursor: pointer;
+      transition: transform 0.15s, border-color 0.15s;
+      padding: 0;
+      flex-shrink: 0;
+    }
+
+    .color-dot:hover {
+      transform: scale(1.15);
+    }
+
+    .color-dot.active {
+      border-color: #ffffff;
+      transform: scale(1.12);
+    }
+
+    #custom-color-input {
+      width: 22px;
+      height: 22px;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      padding: 0;
+      border-radius: 50%;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    #custom-color-input::-webkit-color-swatch-wrapper {
+      padding: 0;
+    }
+
+    #custom-color-input::-webkit-color-swatch {
+      border: 1px solid var(--border-input);
+      border-radius: 50%;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .header-actions button {
+      background-color: var(--border);
+      color: var(--text-main);
+      border: none;
+      padding: 8px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: bold;
+      transition: background 0.2s;
+    }
+
+    .header-actions button:hover {
+      background-color: var(--border-input);
+    }
+
+    .header-actions button.btn-download {
+      background-color: #0284c7;
+    }
+
+    .header-actions button.btn-download:hover {
+      background-color: #0369a1;
+    }
+
+    .header-actions button.btn-backup {
+      background-color: #059669;
+    }
+
+    .header-actions button.btn-backup:hover {
+      background-color: #047857;
+    }
+
+    /* ================= SALA 1: LISTA DE PROJETOS ================= */
+    #rooms-view {
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px 20px;
+      max-width: 900px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .create-room-bar {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+
+    .create-room-bar input {
+      flex: 1;
+      background-color: var(--bg-panel);
+      border: 1px solid var(--border-input);
+      color: var(--text-main);
+      padding: 12px 14px;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    .create-room-bar input:focus {
+      border-color: var(--accent);
+    }
+
+    .create-room-bar button {
+      background-color: var(--accent-btn);
+      color: #fff;
+      border: none;
+      padding: 0 22px;
+      border-radius: 8px;
+      font-weight: bold;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .create-room-bar button:hover {
+      background-color: var(--accent-btn-hover);
+    }
+
+    .rooms-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 14px;
+    }
+
+    .room-card {
+      background-color: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 10px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+      transition: transform 0.15s, border-color 0.2s;
+    }
+
+    .room-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent);
+    }
+
+    .room-title {
+      font-size: 1.05rem;
+      font-weight: bold;
+      color: var(--text-main);
+      word-break: break-word;
+    }
+
+    .room-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .room-delete {
+      background: transparent;
+      border: none;
+      color: #6b7280;
+      cursor: pointer;
+      font-size: 0.9rem;
+      padding: 4px 6px;
+      border-radius: 4px;
+    }
+
+    .room-delete:hover {
+      color: #ef4444;
+      background-color: rgba(239, 68, 68, 0.12);
+    }
+
+    /* ================= SALA 2: ROTEIRO (CHAT) ================= */
+    #script-view {
+      display: none;
+      flex-direction: column;
+      flex: 1;
+      overflow: hidden;
+    }
+
+    /* Barra de Elenco (OCs) no topo da sala */
+    #cast-panel {
+      background-color: var(--bg-sub);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 20px;
+    }
+
+    #cast-panel.hidden {
+      display: none;
+    }
+
+    .cast-inner {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    .cast-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .cast-title {
+      font-size: 0.88rem;
+      font-weight: bold;
+      color: var(--accent-soft);
+    }
+
+    .cast-controls {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-cast-add,
+    .btn-cast-done {
+      color: #ffffff;
+      border: none;
+      padding: 5px 12px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      font-weight: bold;
+      transition: background 0.2s;
+    }
+
+    .btn-cast-add {
+      background-color: var(--accent-btn);
+    }
+
+    .btn-cast-add:hover {
+      background-color: var(--accent-btn-hover);
+    }
+
+    .btn-cast-done {
+      background-color: #059669;
+    }
+
+    .btn-cast-done:hover {
+      background-color: #047857;
+    }
+
+    #cast-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .cast-item {
+      display: flex;
+      align-items: center;
+      background-color: var(--bg-main);
+      border: 1px solid var(--border-input);
+      border-radius: 6px;
+      padding-right: 4px;
+      transition: border-color 0.2s;
+    }
+
+    .cast-item:focus-within {
+      border-color: var(--accent);
+    }
+
+    .cast-item input.cast-name-input {
+      background: transparent;
+      border: none;
+      color: var(--text-main);
+      padding: 6px 8px;
+      font-size: 0.85rem;
+      width: 115px;
+      outline: none;
+    }
+
+    .cast-item input.cast-emoji-input {
+      background: transparent;
+      border: none;
+      border-left: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 6px 4px;
+      font-size: 0.95rem;
+      width: 38px;
+      text-align: center;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .btn-cast-remove {
+      background: transparent;
+      border: none;
+      color: #6b7280;
+      cursor: pointer;
+      font-size: 0.85rem;
+      padding: 2px 5px;
+      border-radius: 4px;
+    }
+
+    .btn-cast-remove:hover {
+      color: #ef4444;
+    }
+
+    #chat-container {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-width: 900px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .empty-msg {
+      text-align: center;
+      color: #6b7280;
+      margin-top: 40px;
+      font-style: italic;
+    }
+
+    .message-card {
+      background-color: var(--bg-panel);
+      border-left: 4px solid var(--accent);
+      border-radius: 8px;
+      padding: 12px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+      animation: fadeIn 0.2s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .msg-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .msg-name {
+      font-weight: bold;
+      font-size: 1.05rem;
+      color: var(--accent-soft);
+    }
+
+    .msg-emoji {
+      margin-left: 4px;
+      font-size: 1.05rem;
+    }
+
+    .msg-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .msg-time {
+      background-color: var(--border);
+      color: #38bdf8;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 0.8rem;
+      font-weight: bold;
+      font-family: monospace;
+    }
+
+    .btn-delete {
+      background: transparent;
+      border: none;
+      color: #6b7280;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+
+    .btn-delete:hover {
+      color: #ef4444;
+    }
+
+    .msg-action {
+      font-style: italic;
+      color: var(--text-muted);
+      font-size: 0.92rem;
+      white-space: pre-wrap;
+    }
+
+    .msg-speech {
+      color: #f3f4f6;
+      font-size: 1rem;
+      line-height: 1.4;
+      white-space: pre-wrap;
+    }
+
+    /* Formulário Inferior */
+    #input-area {
+      background-color: var(--bg-panel);
+      border-top: 2px solid var(--border);
+      padding: 15px 20px;
+    }
+
+    #script-form {
+      max-width: 900px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 64px 140px;
+      gap: 10px;
+    }
+
+    /* Janelinha dropdown de OCs na barra de Nome */
+    .name-wrapper {
+      position: relative;
+      display: flex;
+    }
+
+    .name-wrapper input {
+      width: 100%;
+    }
+
+    #input-emoji {
+      text-align: center;
+      font-size: 1.1rem;
+      padding: 8px 4px;
+      cursor: pointer;
+    }
+
+    #oc-dropdown {
+      display: none;
+      position: absolute;
+      bottom: calc(100% + 6px);
+      left: 0;
+      right: 0;
+      background-color: var(--bg-panel);
+      border: 1px solid var(--accent);
+      border-radius: 8px;
+      box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.55);
+      max-height: 210px;
+      overflow-y: auto;
+      z-index: 100;
+      padding: 4px;
+    }
+
+    #oc-dropdown.open {
+      display: block;
+    }
+
+    .oc-option {
+      padding: 8px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.92rem;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: background 0.15s;
+    }
+
+    .oc-option:hover {
+      background-color: var(--accent-btn);
+      color: #ffffff;
+    }
+
+    .oc-empty {
+      padding: 8px 12px;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      font-style: italic;
+    }
+
+    #script-form input,
+    #script-form textarea {
+      background-color: var(--bg-main);
+      border: 1px solid var(--border-input);
+      color: var(--text-main);
+      padding: 10px 12px;
+      border-radius: 6px;
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    #script-form input:focus,
+    #script-form textarea:focus {
+      border-color: var(--accent);
+    }
+
+    .full-row {
+      grid-column: 1 / -1;
+      display: flex;
+      gap: 10px;
+    }
+
+    .full-row textarea {
+      flex: 1;
+      resize: vertical;
+      min-height: 52px;
+      max-height: 160px;
+    }
+
+    #btn-post {
+      background-color: var(--accent-btn);
+      color: #ffffff;
+      border: none;
+      padding: 0 24px;
+      border-radius: 6px;
+      font-size: 1rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    #btn-post:hover {
+      background-color: var(--accent-btn-hover);
+    }
+
+    #error-msg {
+      grid-column: 1 / -1;
+      color: #f87171;
+      font-size: 0.85rem;
+      display: none;
+    }
+
+    /* ================= SELETOR DE EMOJIS FLUTUANTE ================= */
+    #emoji-picker {
+      display: none;
+      position: fixed;
+      width: 310px;
+      max-width: calc(100vw - 20px);
+      background-color: var(--bg-panel);
+      border: 1px solid var(--accent);
+      border-radius: 10px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.7);
+      z-index: 9999;
+      overflow: hidden;
+      flex-direction: column;
+    }
+
+    #emoji-picker.open {
+      display: flex;
+    }
+
+    .emoji-picker-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 10px;
+      background-color: var(--bg-sub);
+      border-bottom: 1px solid var(--border);
+      font-size: 0.82rem;
+      color: var(--accent-soft);
+      font-weight: bold;
+    }
+
+    .emoji-picker-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .emoji-picker-actions button {
+      background-color: var(--border);
+      color: var(--text-main);
+      border: none;
+      padding: 3px 8px;
+      border-radius: 5px;
+      font-size: 0.75rem;
+      cursor: pointer;
+    }
+
+    .emoji-picker-actions button:hover {
+      background-color: var(--border-input);
+    }
+
+    .emoji-tabs {
+      display: flex;
+      background-color: #161620;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .emoji-tab {
+      flex: 1;
+      background: transparent;
+      border: none;
+      padding: 7px 0;
+      font-size: 1.05rem;
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      transition: background 0.15s;
+    }
+
+    .emoji-tab:hover {
+      background-color: #252536;
+    }
+
+    .emoji-tab.active {
+      background-color: #252536;
+      border-bottom-color: var(--accent);
+    }
+
+    .emoji-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      padding: 8px;
+      max-height: 210px;
+      overflow-y: auto;
+    }
+
+    .emoji-btn {
+      background: transparent;
+      border: none;
+      font-size: 1.25rem;
+      padding: 5px 0;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.12s, transform 0.12s;
+    }
+
+    .emoji-btn:hover {
+      background-color: var(--accent-btn);
+      transform: scale(1.15);
+    }
+
+    @media (max-width: 600px) {
+      .create-room-bar {
+        flex-direction: column;
+      }
+      .create-room-bar button {
+        padding: 12px;
+      }
+      #script-form {
+        grid-template-columns: 1fr 56px;
+      }
+      #input-time {
+        grid-column: 1 / -1;
+      }
+      .full-row {
+        flex-direction: column;
+      }
+      #btn-post {
+        padding: 12px;
+      }
+      .cast-item input.cast-name-input {
+        width: 95px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-left">
+      <button id="btn-back" class="btn-back" style="display: none;" onclick="voltarParaSalas()">← Salas</button>
+      <h1 id="header-title">📓 OC Note</h1>
+    </div>
+
+    <div class="header-right">
+      <!-- Bolinha que abre/fecha a janelinha de Cor Secundária -->
+      <div class="theme-wrapper" id="theme-wrapper">
+        <button type="button" id="theme-toggle-btn" title="Mudar cor secundária do OC Note"></button>
+        <div class="theme-picker" id="theme-picker">
+          <button type="button" class="color-dot" data-color="#a78bfa" style="background: #a78bfa;" title="Roxo"></button>
+          <button type="button" class="color-dot" data-color="#f87171" style="background: #ef4444;" title="Vermelho"></button>
+          <button type="button" class="color-dot" data-color="#facc15" style="background: #eab308;" title="Amarelo"></button>
+          <button type="button" class="color-dot" data-color="#38bdf8" style="background: #0ea5e9;" title="Azul"></button>
+          <button type="button" class="color-dot" data-color="#4ade80" style="background: #22c55e;" title="Verde"></button>
+          <button type="button" class="color-dot" data-color="#f472b6" style="background: #ec4899;" title="Rosa"></button>
+          <button type="button" class="color-dot" data-color="#fb923c" style="background: #f97316;" title="Laranja"></button>
+          <input type="color" id="custom-color-input" value="#a78bfa" title="Escolher outra cor" />
+        </div>
+      </div>
+
+      <!-- Botões do Menu de Salas (Backup Completo) -->
+      <div class="header-actions" id="rooms-actions">
+        <button class="btn-backup" onclick="exportarBackup()" title="Salva todas as salas e cenas em um arquivo">💾 Salvar Backup</button>
+        <button onclick="document.getElementById('import-file').click()" title="Carrega um backup salvo anteriormente">📂 Abrir Backup</button>
+        <input type="file" id="import-file" accept=".json" style="display: none;" onchange="importarBackup(event)" />
+      </div>
+
+      <!-- Botões dentro da Sala de Roteiro -->
+      <div class="header-actions" id="script-actions" style="display: none;">
+        <button id="btn-edit-cast" style="display: none;" onclick="abrirElenco()">🎭 Editar Elenco</button>
+        <button class="btn-download" onclick="baixarRoteiro()">📥 Baixar .txt</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- SALA 1: MENU DE SALAS / PROJETOS -->
+  <section id="rooms-view">
+    <form class="create-room-bar" id="create-room-form">
+      <input type="text" id="new-room-name" placeholder="Nome do novo projeto (ex: React Jujutsu, Ep 01...)" required />
+      <button type="submit">+ Criar Sala</button>
+    </form>
+
+    <div class="rooms-grid" id="rooms-grid"></div>
+  </section>
+
+  <!-- SALA 2: ROTEIRO DA SALA SELECIONADA -->
+  <section id="script-view">
+    <!-- Barra de Elenco (OCs) da Sala -->
+    <div id="cast-panel">
+      <div class="cast-inner">
+        <div class="cast-header">
+          <span class="cast-title" id="cast-title">🎭 Elenco (OCs)</span>
+          <div class="cast-controls">
+            <button type="button" class="btn-cast-add" onclick="adicionarCaixaOC()">+ Adicionar</button>
+            <button type="button" class="btn-cast-done" onclick="concluirElenco()">✅ Pronto</button>
+          </div>
+        </div>
+        <div id="cast-list"></div>
+      </div>
+    </div>
+
+    <main id="chat-container"></main>
+
+    <section id="input-area">
+      <form id="script-form">
+        <div class="name-wrapper">
+          <input type="text" id="input-nome" placeholder="Nome (clique para escolher OC)" autocomplete="off" required />
+          <div id="oc-dropdown"></div>
+        </div>
+        <input type="text" id="input-emoji" placeholder="😄" title="Clique para escolher um emoji" maxlength="8" />
+        <input type="text" id="input-time" placeholder="Time (ex: 01:25)" required />
+
+        <div class="full-row">
+          <textarea id="input-acao" placeholder="Ação (ex: olha sério, cruza os braços e suspira antes de responder...)" required></textarea>
+        </div>
+
+        <div class="full-row">
+          <textarea id="input-falas" placeholder="Falas do personagem..." required></textarea>
+          <button type="submit" id="btn-post">Postar</button>
+        </div>
+
+        <span id="error-msg">Preencha Nome, Ação, Falas e Time antes de postar!</span>
+      </form>
+    </section>
+  </section>
+
+  <!-- Janelinha Flutuante de Emojis -->
+  <div id="emoji-picker">
+    <div class="emoji-picker-header">
+      <span>Escolha um emoji</span>
+      <div class="emoji-picker-actions">
+        <button type="button" onclick="limparEmojiAtual()">Limpar</button>
+        <button type="button" onclick="fecharEmojiPicker()">✖</button>
+      </div>
+    </div>
+    <div class="emoji-tabs" id="emoji-tabs"></div>
+    <div class="emoji-grid" id="emoji-grid"></div>
+  </div>
+
+  <script>
+    const roomsView = document.getElementById('rooms-view');
+    const scriptView = document.getElementById('script-view');
+    const btnBack = document.getElementById('btn-back');
+    const headerTitle = document.getElementById('header-title');
+    const roomsActions = document.getElementById('rooms-actions');
+    const scriptActions = document.getElementById('script-actions');
+
+    const createRoomForm = document.getElementById('create-room-form');
+    const newRoomInput = document.getElementById('new-room-name');
+    const roomsGrid = document.getElementById('rooms-grid');
+
+    const castPanel = document.getElementById('cast-panel');
+    const castList = document.getElementById('cast-list');
+    const castTitle = document.getElementById('cast-title');
+    const btnEditCast = document.getElementById('btn-edit-cast');
+
+    const form = document.getElementById('script-form');
+    const chatContainer = document.getElementById('chat-container');
+    const errorMsg = document.getElementById('error-msg');
+    const inputNome = document.getElementById('input-nome');
+    const inputEmoji = document.getElementById('input-emoji');
+    const ocDropdown = document.getElementById('oc-dropdown');
+    const inputAcao = document.getElementById('input-acao');
+    const inputFalas = document.getElementById('input-falas');
+    const inputTime = document.getElementById('input-time');
+
+    const emojiPicker = document.getElementById('emoji-picker');
+    const emojiTabs = document.getElementById('emoji-tabs');
+    const emojiGrid = document.getElementById('emoji-grid');
+
+    const themeWrapper = document.getElementById('theme-wrapper');
+    const themeToggleBtn = document.getElementById('theme-toggle-btn');
+    const themePicker = document.getElementById('theme-picker');
+    const customColorInput = document.getElementById('custom-color-input');
+    const colorDots = document.querySelectorAll('.color-dot');
+
+    /* ================= TEMA / COR SECUNDÁRIA ================= */
+    const TEMAS_PRONTOS = {
+      '#a78bfa': { accent: '#a78bfa', soft: '#c4b5fd', btn: '#7c3aed', hover: '#6d28d9' },
+      '#f87171': { accent: '#f87171', soft: '#fca5a5', btn: '#dc2626', hover: '#b91c1c' },
+      '#facc15': { accent: '#facc15', soft: '#fde047', btn: '#ca8a04', hover: '#a16207' },
+      '#38bdf8': { accent: '#38bdf8', soft: '#7dd3fc', btn: '#0284c7', hover: '#0369a1' },
+      '#4ade80': { accent: '#4ade80', soft: '#86efac', btn: '#16a34a', hover: '#15803d' },
+      '#f472b6': { accent: '#f472b6', soft: '#f9a8d4', btn: '#db2777', hover: '#be185d' },
+      '#fb923c': { accent: '#fb923c', soft: '#fdba74', btn: '#ea580c', hover: '#c2410c' }
+    };
+
+    function ajustarBrilho(hex, fator) {
+      let c = hex.replace('#', '');
+      if (c.length === 3) c = c.split('').map(ch => ch + ch).join('');
+      const num = parseInt(c, 16);
+      let r = Math.round(((num >> 16) & 255) * fator);
+      let g = Math.round(((num >> 8) & 255) * fator);
+      let b = Math.round((num & 255) * fator);
+      r = Math.max(0, Math.min(255, r));
+      g = Math.max(0, Math.min(255, g));
+      b = Math.max(0, Math.min(255, b));
+      return `#${((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1)}`;
+    }
+
+    function aplicarCorSecundaria(hex) {
+      const chave = hex.toLowerCase();
+      const tema = TEMAS_PRONTOS[chave] || {
+        accent: chave,
+        soft: ajustarBrilho(chave, 1.18),
+        btn: ajustarBrilho(chave, 0.78),
+        hover: ajustarBrilho(chave, 0.64)
+      };
+
+      const root = document.documentElement.style;
+      root.setProperty('--accent', tema.accent);
+      root.setProperty('--accent-soft', tema.soft);
+      root.setProperty('--accent-btn', tema.btn);
+      root.setProperty('--accent-btn-hover', tema.hover);
+
+      customColorInput.value = tema.accent;
+      colorDots.forEach(dot => {
+        dot.classList.toggle('active', dot.dataset.color.toLowerCase() === chave);
+      });
+
+      try {
+        localStorage.setItem('ocNoteAccent', chave);
+      } catch (e) {}
+    }
+
+    themeToggleBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      themePicker.classList.toggle('open');
+    });
+
+    document.addEventListener('click', (e) => {
+      if (themePicker.classList.contains('open') && !themeWrapper.contains(e.target)) {
+        themePicker.classList.remove('open');
+      }
+    });
+
+    colorDots.forEach(dot => {
+      dot.addEventListener('click', () => aplicarCorSecundaria(dot.dataset.color));
+    });
+
+    customColorInput.addEventListener('input', (e) => {
+      aplicarCorSecundaria(e.target.value);
+    });
+
+    const corSalva = localStorage.getItem('ocNoteAccent') || '#a78bfa';
+    aplicarCorSecundaria(corSalva);
+
+    /* ================= DADOS & MIGRAÇÃO ================= */
+    let salas = JSON.parse(localStorage.getItem('roteiroGachaSalas')) || [];
+    let salaAtualId = null;
+
+    const antigo = JSON.parse(localStorage.getItem('roteiroGacha'));
+    if (antigo && antigo.length > 0 && salas.length === 0) {
+      salas.push({
+        id: Date.now().toString(),
+        nome: 'Roteiro Anterior',
+        itens: antigo,
+        personagens: [
+          { nome: '', emoji: '' },
+          { nome: '', emoji: '' },
+          { nome: '', emoji: '' },
+          { nome: '', emoji: '' },
+          { nome: '', emoji: '' }
+        ],
+        elencoPronto: false
+      });
+      localStorage.setItem('roteiroGachaSalas', JSON.stringify(salas));
+    }
+
+    function garantirElenco(sala) {
+      if (!Array.isArray(sala.personagens)) {
+        sala.personagens = [
+          { nome: '', emoji: '' },
+          { nome: '', emoji: '' },
+          { nome: '', emoji: '' },
+          { nome: '', emoji: '' },
+          { nome: '', emoji: '' }
+        ];
+      } else {
+        sala.personagens = sala.personagens.map(p =>
+          typeof p === 'string'
+            ? { nome: p, emoji: '' }
+            : { nome: p?.nome || '', emoji: p?.emoji || '' }
+        );
+      }
+      if (typeof sala.elencoPronto !== 'boolean') {
+        sala.elencoPronto = false;
+      }
+    }
+
+    function salvarLocal() {
+      try {
+        localStorage.setItem('roteiroGachaSalas', JSON.stringify(salas));
+      } catch (e) {
+        console.warn('Não foi possível salvar no navegador:', e);
+      }
+    }
+
+    function escapeHTML(str) {
+      return str.replace(/[&<>'"]/g, tag => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        "'": '&#39;',
+        '"': '&quot;'
+      }[tag]));
+    }
+
+    function getSalaAtual() {
+      return salas.find(s => s.id === salaAtualId);
+    }
+
+    /* ================= SELETOR DE EMOJIS ================= */
+    const CATEGORIAS_EMOJI = [
+      {
+        icone: '😀',
+        nome: 'Rostos',
+        emojis: [
+          '😀','😃','😄','😁','😆','😅','🤣','😂','🙂','🙃','😉','😊','😇','🥰','😍','🤩','😘','😗','😋','😛','😜','🤪','😝','🤑','🤗','🤭','🤫','🤔','🤐','🤨','😐','😑','😶','😏','😒','🙄','😬','😮‍💨','😌','😔','😪','😴','😷','🤒','🤕','🤢','🤮','🥵','🥶','🥴','😵','🤯','🤠','🥳','😎','🤓','🧐','😕','😟','🙁','😮','😯','😲','😳','🥺','😦','😧','😨','😰','😥','😢','😭','😱','😖','😣','😞','😓','😩','😫','🥱','😤','😡','😠','🤬','😈','👿','💀','☠️','🤡','👹','👺','👻','👽','👾','🤖'
+        ]
+      },
+      {
+        icone: '❤️',
+        nome: 'Corações & Gestos',
+        emojis: [
+          '❤️','🧡','💛','💚','💙','💜','🖤','🤍','🤎','💔','❣️','💕','💞','💓','💗','💖','💘','💝','👋','🤚','🖐️','✋','🖖','👌','🤌','🤏','✌️','🤞','🤟','🤘','🤙','👈','👉','👆','👇','☝️','👍','👎','✊','👊','🤛','🤜','👏','🙌','👐','🤲','🤝','🙏','💪','👀','👁️','👅','👄','💋','💢','💥','💫','💦','💨','💤'
+        ]
+      },
+      {
+        icone: '⚡',
+        nome: 'Poder & Símbolos',
+        emojis: [
+          '🔥','⚡','✨','🌟','⭐','☀️','🌙','❄️','💧','🌊','🌪️','☄️','🌈','☁️','⚔️','🗡️','🛡️','🏹','💣','🧨','👑','💎','🔮','🧿','🎭','🎬','🎤','🎧','🎵','🎶','⚠️','❗','❓','💯','✅','❌','🚫','⭕','🔴','🟠','🟡','🟢','🔵','🟣','⚫','⚪','🔶','🔷','🔺','🔻','♻️','🔱','⚜️'
+        ]
+      },
+      {
+        icone: '🐺',
+        nome: 'Animais',
+        emojis: [
+          '🐶','🐱','🐭','🐹','🐰','🦊','🐻','🐼','🐻‍❄️','🐨','🐯','🦁','🐮','🐷','🐸','🐵','🐔','🐧','🐦','🐤','🦆','🦅','🦉','🦇','🐺','🐗','🐴','🦄','🐝','🦋','🐌','🐞','🐜','🕷️','🦂','🐢','🐍','🦎','🦖','🦕','🐙','🦑','🦈','🐳','🐬','🐟','🐉','🐲','🐾','🌹','🌸','🌺','🌻','🌼','🌷','🍀','🍁','🍂','🌿'
+        ]
+      },
+      {
+        icone: '🎮',
+        nome: 'Objetos',
+        emojis: [
+          '🎮','🕹️','🎲','🎯','🏆','🥇','🥈','🥉','⚽','🏀','🏈','⚾','🎾','🏐','📱','💻','🖥️','⌚','📷','🎧','📢','🔔','🔕','📚','📖','✏️','📝','💰','💵','💳','🔑','🔒','🔓','💡','🔦','🕯️','🎁','🎈','🎉','🎊','🍕','🍔','🍟','🌭','🍿','🍩','🍪','🎂','🍰','🍫','🍬','🍭','☕','🍵','🥤','🧃','🍺','🍷'
+        ]
+      }
+    ];
+
+    let targetEmojiInput = null;
+    let onEmojiSelectCallback = null;
+    let categoriaAtiva = 0;
+
+    function inicializarEmojiPicker() {
+      emojiTabs.innerHTML = '';
+      CATEGORIAS_EMOJI.forEach((cat, idx) => {
+        const tab = document.createElement('button');
+        tab.type = 'button';
+        tab.className = 'emoji-tab' + (idx === categoriaAtiva ? ' active' : '');
+        tab.title = cat.nome;
+        tab.textContent = cat.icone;
+        tab.onclick = (e) => {
+          e.stopPropagation();
+          categoriaAtiva = idx;
+          renderizarAbaEmojis();
+        };
+        emojiTabs.appendChild(tab);
+      });
+      renderizarAbaEmojis();
+    }
+
+    function renderizarAbaEmojis() {
+      const tabs = emojiTabs.querySelectorAll('.emoji-tab');
+      tabs.forEach((t, i) => t.classList.toggle('active', i === categoriaAtiva));
+
+      emojiGrid.innerHTML = '';
+      const lista = CATEGORIAS_EMOJI[categoriaAtiva].emojis;
+      lista.forEach(em => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'emoji-btn';
+        btn.textContent = em;
+        btn.onclick = (e) => {
+          e.stopPropagation();
+          if (targetEmojiInput) {
+            targetEmojiInput.value = em;
+            if (typeof onEmojiSelectCallback === 'function') {
+              onEmojiSelectCallback(em);
+            }
+          }
+          fecharEmojiPicker();
+        };
+        emojiGrid.appendChild(btn);
+      });
+    }
+
+    function abrirEmojiPicker(inputEl, callback) {
+      targetEmojiInput = inputEl;
+      onEmojiSelectCallback = callback;
+      emojiPicker.classList.add('open');
+
+      const rect = inputEl.getBoundingClientRect();
+      const pickerWidth = 310;
+      const pickerHeight = 295;
+
+      let left = rect.left + (rect.width / 2) - (pickerWidth / 2);
+      if (left < 10) left = 10;
+      if (left + pickerWidth > window.innerWidth - 10) {
+        left = window.innerWidth - pickerWidth - 10;
+      }
+
+      let top;
+      if (rect.top > pickerHeight + 16) {
+        top = rect.top - pickerHeight - 8;
+      } else {
+        top = rect.bottom + 8;
+      }
+      if (top < 10) top = 10;
+
+      emojiPicker.style.left = `${left}px`;
+      emojiPicker.style.top = `${top}px`;
+    }
+
+    function fecharEmojiPicker() {
+      emojiPicker.classList.remove('open');
+      targetEmojiInput = null;
+      onEmojiSelectCallback = null;
+    }
+
+    function limparEmojiAtual() {
+      if (targetEmojiInput) {
+        targetEmojiInput.value = '';
+        if (typeof onEmojiSelectCallback === 'function') {
+          onEmojiSelectCallback('');
+        }
+      }
+      fecharEmojiPicker();
+    }
+
+    document.addEventListener('click', (e) => {
+      if (
+        emojiPicker.classList.contains('open') &&
+        !emojiPicker.contains(e.target) &&
+        e.target !== targetEmojiInput
+      ) {
+        fecharEmojiPicker();
+      }
+    });
+
+    inputEmoji.addEventListener('click', (e) => {
+      e.stopPropagation();
+      abrirEmojiPicker(inputEmoji, null);
+    });
+
+    inicializarEmojiPicker();
+
+    /* ================= BACKUP COMPLETO (.JSON) ================= */
+    function exportarBackup() {
+      if (salas.length === 0) {
+        alert('Não há nenhuma sala para fazer backup ainda!');
+        return;
+      }
+
+      const dados = JSON.stringify(salas, null, 2);
+      const blob = new Blob([dados], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'backup-oc-note.json';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+
+      URL.revokeObjectURL(url);
+    }
+
+    function importarBackup(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const dadosImportados = JSON.parse(e.target.result);
+          if (!Array.isArray(dadosImportados)) {
+            throw new Error('Formato inválido');
+          }
+
+          if (salas.length > 0) {
+            const substituir = confirm('Deseja SUBSTITUIR suas salas atuais pelo backup? (Clique em Cancelar para apenas JUNTAR ao que já está aqui)');
+            if (substituir) {
+              salas = dadosImportados;
+            } else {
+              const idsExistentes = new Set(salas.map(s => s.id));
+              dadosImportados.forEach(s => {
+                if (idsExistentes.has(s.id)) {
+                  s.id = Date.now().toString() + Math.floor(Math.random() * 1000);
+                }
+                salas.push(s);
+              });
+            }
+          } else {
+            salas = dadosImportados;
+          }
+
+          salvarLocal();
+          renderizarSalas();
+          alert('Backup carregado com sucesso!');
+        } catch (err) {
+          alert('Arquivo inválido! Escolha um arquivo de backup (.json) gerado pelo OC Note.');
+        }
+        event.target.value = '';
+      };
+      reader.readAsText(file);
+    }
+
+    /* ================= FUNÇÕES DO ELENCO (OCs) ================= */
+    function atualizarTituloElenco(sala) {
+      const preenchidos = sala.personagens.filter(p => p.nome.trim() !== '').length;
+      castTitle.textContent = `🎭 Elenco (OCs) — ${preenchidos}/${sala.personagens.length}`;
+    }
+
+    function aplicarVisibilidadeElenco(sala) {
+      if (sala.elencoPronto) {
+        castPanel.classList.add('hidden');
+        btnEditCast.style.display = 'inline-block';
+      } else {
+        castPanel.classList.remove('hidden');
+        btnEditCast.style.display = 'none';
+      }
+    }
+
+    function renderizarElenco() {
+      const sala = getSalaAtual();
+      if (!sala) return;
+      garantirElenco(sala);
+
+      castList.innerHTML = '';
+
+      sala.personagens.forEach((oc, index) => {
+        const item = document.createElement('div');
+        item.className = 'cast-item';
+
+        const inputOCNome = document.createElement('input');
+        inputOCNome.type = 'text';
+        inputOCNome.className = 'cast-name-input';
+        inputOCNome.placeholder = `OC ${index + 1}`;
+        inputOCNome.value = oc.nome;
+        inputOCNome.oninput = (e) => {
+          sala.personagens[index].nome = e.target.value;
+          salvarLocal();
+          atualizarTituloElenco(sala);
+        };
+
+        const inputOCEmoji = document.createElement('input');
+        inputOCEmoji.type = 'text';
+        inputOCEmoji.className = 'cast-emoji-input';
+        inputOCEmoji.placeholder = '😄';
+        inputOCEmoji.title = 'Clique para escolher o emoji do personagem';
+        inputOCEmoji.maxLength = 8;
+        inputOCEmoji.value = oc.emoji;
+        inputOCEmoji.oninput = (e) => {
+          sala.personagens[index].emoji = e.target.value;
+          salvarLocal();
+        };
+        inputOCEmoji.onclick = (e) => {
+          e.stopPropagation();
+          abrirEmojiPicker(inputOCEmoji, (novoEmoji) => {
+            sala.personagens[index].emoji = novoEmoji;
+            salvarLocal();
+          });
+        };
+
+        const btnRemove = document.createElement('button');
+        btnRemove.type = 'button';
+        btnRemove.className = 'btn-cast-remove';
+        btnRemove.title = 'Remover caixa';
+        btnRemove.textContent = '×';
+        btnRemove.onclick = () => removerCaixaOC(index);
+
+        item.appendChild(inputOCNome);
+        item.appendChild(inputOCEmoji);
+        item.appendChild(btnRemove);
+        castList.appendChild(item);
+      });
+
+      atualizarTituloElenco(sala);
+    }
+
+    function adicionarCaixaOC() {
+      const sala = getSalaAtual();
+      if (!sala) return;
+      garantirElenco(sala);
+      sala.personagens.push({ nome: '', emoji: '' });
+      salvarLocal();
+      renderizarElenco();
+      const inputs = castList.querySelectorAll('.cast-name-input');
+      if (inputs.length > 0) inputs[inputs.length - 1].focus();
+    }
+
+    function removerCaixaOC(index) {
+      const sala = getSalaAtual();
+      if (!sala) return;
+      sala.personagens.splice(index, 1);
+      salvarLocal();
+      renderizarElenco();
+    }
+
+    function concluirElenco() {
+      const sala = getSalaAtual();
+      if (!sala) return;
+      sala.elencoPronto = true;
+      salvarLocal();
+      aplicarVisibilidadeElenco(sala);
+      fecharEmojiPicker();
+      inputNome.focus();
+    }
+
+    function abrirElenco() {
+      const sala = getSalaAtual();
+      if (!sala) return;
+      sala.elencoPronto = false;
+      salvarLocal();
+      aplicarVisibilidadeElenco(sala);
+      renderizarElenco();
+    }
+
+    /* ================= JANELINHA DROPDOWN DE OCs ================= */
+    function renderizarDropdownOCs() {
+      const sala = getSalaAtual();
+      if (!sala) return;
+      garantirElenco(sala);
+
+      const ocsValidos = sala.personagens.filter(p => p.nome.trim() !== '');
+
+      ocDropdown.innerHTML = '';
+
+      if (ocsValidos.length === 0) {
+        ocDropdown.innerHTML = '<div class="oc-empty">Clique em "Editar Elenco" lá em cima para adicionar seus OCs!</div>';
+        return;
+      }
+
+      ocsValidos.forEach(oc => {
+        const opt = document.createElement('div');
+        opt.className = 'oc-option';
+        const icone = oc.emoji.trim() ? escapeHTML(oc.emoji.trim()) : '👤';
+        opt.innerHTML = `<span>${escapeHTML(oc.nome.trim())}</span> <span>${icone}</span>`;
+        opt.onmousedown = (e) => {
+          e.preventDefault();
+          inputNome.value = oc.nome.trim();
+          inputEmoji.value = oc.emoji.trim();
+          ocDropdown.classList.remove('open');
+        };
+        ocDropdown.appendChild(opt);
+      });
+    }
+
+    inputNome.addEventListener('focus', () => {
+      renderizarDropdownOCs();
+      ocDropdown.classList.add('open');
+    });
+
+    inputNome.addEventListener('click', () => {
+      renderizarDropdownOCs();
+      ocDropdown.classList.add('open');
+    });
+
+    inputNome.addEventListener('blur', () => {
+      ocDropdown.classList.remove('open');
+    });
+
+    /* ================= FUNÇÕES DAS SALAS ================= */
+    function renderizarSalas() {
+      roomsGrid.innerHTML = '';
+
+      if (salas.length === 0) {
+        roomsGrid.innerHTML = '<p class="empty-msg" style="grid-column: 1 / -1;">Nenhuma sala criada ainda. Digite um nome acima e clique em "+ Criar Sala"!</p>';
+        return;
+      }
+
+      salas.forEach(sala => {
+        garantirElenco(sala);
+        const card = document.createElement('div');
+        card.className = 'room-card';
+        card.onclick = () => abrirSala(sala.id);
+
+        const qtd = sala.itens.length;
+        const textoQtd = qtd === 1 ? '1 cena' : `${qtd} cenas`;
+
+        card.innerHTML = `
+          <div class="room-title">🎬 ${escapeHTML(sala.nome)}</div>
+          <div class="room-footer">
+            <span>${textoQtd}</span>
+            <button class="room-delete" title="Apagar sala" onclick="event.stopPropagation(); apagarSala('${sala.id}')">🗑️ Apagar</button>
+          </div>
+        `;
+
+        roomsGrid.appendChild(card);
+      });
+    }
+
+    createRoomForm.addEventListener('submit', function(e) {
+      e.preventDefault();
+      const nome = newRoomInput.value.trim();
+      if (!nome) return;
+
+      const novaSala = {
+        id: Date.now().toString(),
+        nome: nome,
+        itens: [],
+        personagens: [
+          { nome: '', emoji: '' },
+          { nome: '', emoji: '' },
+          { nome: '', emoji: '' },
+          { nome: '', emoji: '' },
+          { nome: '', emoji: '' }
+        ],
+        elencoPronto: false
+      };
+
+      salas.unshift(novaSala);
+      salvarLocal();
+      newRoomInput.value = '';
+      renderizarSalas();
+    });
+
+    function apagarSala(id) {
+      const sala = salas.find(s => s.id === id);
+      if (!sala) return;
+      if (confirm(`Tem certeza que deseja apagar a sala "${sala.nome}" e todas as falas dela?`)) {
+        salas = salas.filter(s => s.id !== id);
+        salvarLocal();
+        renderizarSalas();
+      }
+    }
+
+    function abrirSala(id) {
+      salaAtualId = id;
+      const sala = getSalaAtual();
+      if (!sala) return;
+      garantirElenco(sala);
+
+      roomsView.style.display = 'none';
+      scriptView.style.display = 'flex';
+      btnBack.style.display = 'inline-block';
+      roomsActions.style.display = 'none';
+      scriptActions.style.display = 'flex';
+      headerTitle.textContent = `🎬 ${sala.nome}`;
+
+      aplicarVisibilidadeElenco(sala);
+      renderizarElenco();
+      renderizarRoteiro();
+    }
+
+    function voltarParaSalas() {
+      salaAtualId = null;
+      fecharEmojiPicker();
+      scriptView.style.display = 'none';
+      roomsView.style.display = 'block';
+      btnBack.style.display = 'none';
+      roomsActions.style.display = 'flex';
+      scriptActions.style.display = 'none';
+      btnEditCast.style.display = 'none';
+      headerTitle.textContent = '📓 OC Note';
+
+      renderizarSalas();
+    }
+
+    /* ================= FUNÇÕES DO ROTEIRO ================= */
+    function renderizarRoteiro() {
+      const sala = getSalaAtual();
+      chatContainer.innerHTML = '';
+
+      if (!sala || sala.itens.length === 0) {
+        chatContainer.innerHTML = '<p class="empty-msg">Nenhuma cena postada nesta sala ainda. Preencha as 4 barras abaixo!</p>';
+        return;
+      }
+
+      sala.itens.forEach((item, index) => {
+        const card = document.createElement('div');
+        card.className = 'message-card';
+
+        const emojiHtml = item.emoji ? `<span class="msg-emoji">${escapeHTML(item.emoji)}</span>` : '';
+
+        card.innerHTML = `
+          <div class="msg-header">
+            <span class="msg-name">${escapeHTML(item.nome)}${emojiHtml}</span>
+            <div class="msg-meta">
+              <span class="msg-time">⏱ ${escapeHTML(item.time)}</span>
+              <button class="btn-delete" title="Apagar fala" onclick="apagarItem(${index})">✖</button>
+            </div>
+          </div>
+          <div class="msg-action">*${escapeHTML(item.acao)}*</div>
+          <div class="msg-speech">"${escapeHTML(item.falas)}"</div>
+        `;
+
+        chatContainer.appendChild(card);
+      });
+
+      chatContainer.scrollTop = chatContainer.scrollHeight;
+    }
+
+    form.addEventListener('submit', function(e) {
+      e.preventDefault();
+      const sala = getSalaAtual();
+      if (!sala) return;
+
+      const nome = inputNome.value.trim();
+      const emoji = inputEmoji.value.trim();
+      const acao = inputAcao.value.trim();
+      const falas = inputFalas.value.trim();
+      const time = inputTime.value.trim();
+
+      if (!nome || !acao || !falas || !time) {
+        errorMsg.style.display = 'block';
+        return;
+      }
+
+      errorMsg.style.display = 'none';
+      fecharEmojiPicker();
+
+      sala.itens.push({ nome, emoji, acao, falas, time });
+      salvarLocal();
+      renderizarRoteiro();
+
+      inputNome.value = '';
+      inputEmoji.value = '';
+      inputAcao.value = '';
+      inputFalas.value = '';
+      inputTime.value = '';
+      inputNome.focus();
+    });
+
+    function apagarItem(index) {
+      const sala = getSalaAtual();
+      if (!sala) return;
+      sala.itens.splice(index, 1);
+      salvarLocal();
+      renderizarRoteiro();
+    }
+
+    function baixarRoteiro() {
+      const sala = getSalaAtual();
+      if (!sala || sala.itens.length === 0) {
+        alert('Não há nenhuma cena nesta sala para baixar!');
+        return;
+      }
+
+      const conteudo = sala.itens
+        .map(i => {
+          const nomeComEmoji = i.emoji ? `${i.nome} ${i.emoji}` : i.nome;
+          return `[${i.time}] ${nomeComEmoji} (*${i.acao}*): "${i.falas}"`;
+        })
+        .join('\n\n');
+
+      const blob = new Blob([conteudo], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+
+      const nomeArquivo = sala.nome.toLowerCase().replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '') || 'roteiro';
+
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `${nomeArquivo}.txt`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+
+      URL.revokeObjectURL(url);
+    }
+
+    // Inicia na tela de salas
+    renderizarSalas();
+  </script>
+
+</body>
+</html>
