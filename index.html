@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>OC Note</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/png" href="icon.png" />
@@ -27,6 +27,7 @@
       margin: 0;
       padding: 0;
       font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      -webkit-tap-highlight-color: transparent;
     }
 
     body {
@@ -35,52 +36,136 @@
       display: flex;
       flex-direction: column;
       height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
     }
 
-    /* Cabeçalho */
+    /* Esconde a barra de rolagem branca mantendo a rolagem funcionando */
+    #chat-container,
+    #rooms-view,
+    .oc-dropdown {
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+
+    #chat-container::-webkit-scrollbar,
+    #rooms-view::-webkit-scrollbar,
+    .oc-dropdown::-webkit-scrollbar {
+      display: none;
+    }
+
+    /* ================= CABEÇALHO ================= */
     header {
       background-color: var(--bg-panel);
-      padding: 14px 20px;
+      padding: 12px 16px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       border-bottom: 2px solid var(--border);
-      flex-wrap: wrap;
       gap: 10px;
+      flex-shrink: 0;
     }
 
     .header-left {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
+      flex: 1;
+      min-width: 0;
     }
 
     header h1 {
-      font-size: 1.25rem;
+      font-size: 1.2rem;
       color: var(--accent);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Campo editável do nome da sala dentro da própria sala */
+    #room-title-input {
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 6px;
+      color: var(--accent);
+      font-size: 1.15rem;
+      font-weight: bold;
+      padding: 4px 8px;
+      width: 100%;
+      max-width: 340px;
+      outline: none;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    #room-title-input::placeholder {
+      color: var(--text-muted);
+      font-weight: normal;
+    }
+
+    #room-title-input:focus {
+      background-color: var(--bg-main);
+      border-color: var(--accent);
     }
 
     .header-right {
       display: flex;
       align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
+      gap: 10px;
+      flex-shrink: 0;
     }
 
     .btn-back {
       background-color: var(--border);
       color: var(--text-main);
       border: none;
-      padding: 7px 12px;
+      padding: 7px 11px;
       border-radius: 6px;
       cursor: pointer;
       font-size: 0.85rem;
       font-weight: bold;
       transition: background 0.2s;
+      flex-shrink: 0;
     }
 
     .btn-back:hover {
       background-color: var(--border-input);
+    }
+
+    /* Botões de ícone no cabeçalho (Hambúrguer, Olho, Lápis) */
+    .icon-btn {
+      background-color: var(--border);
+      color: var(--text-main);
+      border: 1px solid transparent;
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+      padding: 0;
+      flex-shrink: 0;
+    }
+
+    .icon-btn:hover {
+      background-color: var(--border-input);
+    }
+
+    .icon-btn.active {
+      background-color: var(--accent-btn);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .icon-btn svg {
+      width: 19px;
+      height: 19px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
     }
 
     /* Bolinha & Janelinha Vertical de Cor Secundária */
@@ -170,93 +255,139 @@
 
     .header-actions {
       display: flex;
+      align-items: center;
       gap: 8px;
-      flex-wrap: wrap;
     }
 
-    .header-actions button {
+    /* ================= GAVETA LATERAL (MENU DE 3 LINHAS) ================= */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(0, 0, 0, 0.55);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease;
+      z-index: 400;
+    }
+
+    .drawer-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .side-drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: 250px;
+      max-width: 80vw;
+      background-color: var(--bg-panel);
+      border-left: 2px solid var(--border);
+      box-shadow: -8px 0 28px rgba(0, 0, 0, 0.65);
+      transform: translateX(100%);
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 450;
+      display: flex;
+      flex-direction: column;
+      padding: 18px 16px;
+      gap: 12px;
+    }
+
+    .side-drawer.open {
+      transform: translateX(0);
+    }
+
+    .drawer-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .drawer-title {
+      font-size: 1rem;
+      font-weight: bold;
+      color: var(--accent);
+    }
+
+    .drawer-close {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 1.2rem;
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: 6px;
+    }
+
+    .drawer-close:hover {
+      color: var(--text-main);
+      background-color: var(--border);
+    }
+
+    .drawer-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 6px;
+    }
+
+    .drawer-btn {
+      width: 100%;
+      text-align: left;
       background-color: var(--border);
       color: var(--text-main);
-      border: none;
-      padding: 8px 14px;
-      border-radius: 6px;
-      cursor: pointer;
-      font-size: 0.85rem;
+      border: 1px solid var(--border-input);
+      padding: 12px 14px;
+      border-radius: 8px;
+      font-size: 0.92rem;
       font-weight: bold;
-      transition: background 0.2s;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
     }
 
-    .header-actions button:hover {
+    .drawer-btn:hover {
       background-color: var(--border-input);
+      border-color: var(--accent);
     }
 
-    .header-actions button.btn-download {
-      background-color: #0284c7;
-    }
-
-    .header-actions button.btn-download:hover {
-      background-color: #0369a1;
-    }
-
-    .header-actions button.btn-backup {
+    .drawer-btn.primary {
       background-color: #059669;
+      border-color: #059669;
+      color: #ffffff;
     }
 
-    .header-actions button.btn-backup:hover {
+    .drawer-btn.primary:hover {
       background-color: #047857;
+    }
+
+    .drawer-footer {
+      margin-top: auto;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      letter-spacing: 0.3px;
     }
 
     /* ================= SALA 1: LISTA DE PROJETOS ================= */
     #rooms-view {
+      position: relative;
       flex: 1;
       overflow-y: auto;
-      padding: 24px 20px;
+      padding: 20px 16px 96px;
       max-width: 900px;
       width: 100%;
       margin: 0 auto;
     }
 
-    .create-room-bar {
-      display: flex;
-      gap: 10px;
-      margin-bottom: 24px;
-    }
-
-    .create-room-bar input {
-      flex: 1;
-      background-color: var(--bg-panel);
-      border: 1px solid var(--border-input);
-      color: var(--text-main);
-      padding: 12px 14px;
-      border-radius: 8px;
-      font-size: 0.95rem;
-      outline: none;
-    }
-
-    .create-room-bar input:focus {
-      border-color: var(--accent);
-    }
-
-    .create-room-bar button {
-      background-color: var(--accent-btn);
-      color: #fff;
-      border: none;
-      padding: 0 22px;
-      border-radius: 8px;
-      font-weight: bold;
-      font-size: 0.95rem;
-      cursor: pointer;
-      transition: background 0.2s;
-    }
-
-    .create-room-bar button:hover {
-      background-color: var(--accent-btn-hover);
-    }
-
     .rooms-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-      gap: 14px;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 12px;
     }
 
     .room-card {
@@ -264,11 +395,11 @@
       border: 1px solid var(--border);
       border-left: 4px solid var(--accent);
       border-radius: 10px;
-      padding: 16px;
+      padding: 15px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
       cursor: pointer;
       transition: transform 0.15s, border-color 0.2s;
     }
@@ -279,7 +410,7 @@
     }
 
     .room-title {
-      font-size: 1.05rem;
+      font-size: 1.02rem;
       font-weight: bold;
       color: var(--text-main);
       word-break: break-word;
@@ -308,6 +439,39 @@
       background-color: rgba(239, 68, 68, 0.12);
     }
 
+    /* Botão + circular flutuante no canto inferior direito */
+    .fab-add {
+      position: fixed;
+      right: 22px;
+      bottom: 24px;
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background-color: var(--accent-btn);
+      color: #ffffff;
+      border: 2px solid var(--accent-soft);
+      font-size: 2rem;
+      font-weight: 300;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.6);
+      transition: transform 0.15s, background 0.15s;
+      z-index: 200;
+      padding: 0;
+    }
+
+    .fab-add:hover {
+      background-color: var(--accent-btn-hover);
+      transform: scale(1.06);
+    }
+
+    .fab-add:active {
+      transform: scale(0.96);
+    }
+
     /* ================= SALA 2: ROTEIRO (CHAT) ================= */
     #script-view {
       display: none;
@@ -320,7 +484,8 @@
     #cast-panel {
       background-color: var(--bg-sub);
       border-bottom: 1px solid var(--border);
-      padding: 10px 20px;
+      padding: 10px 16px;
+      flex-shrink: 0;
     }
 
     #cast-panel.hidden {
@@ -342,7 +507,7 @@
     }
 
     .cast-title {
-      font-size: 0.88rem;
+      font-size: 0.85rem;
       font-weight: bold;
       color: var(--accent-soft);
     }
@@ -407,7 +572,7 @@
       color: var(--text-main);
       padding: 6px 8px;
       font-size: 0.85rem;
-      width: 130px;
+      width: 118px;
       outline: none;
     }
 
@@ -428,7 +593,7 @@
     #chat-container {
       flex: 1;
       overflow-y: auto;
-      padding: 20px;
+      padding: 16px;
       display: flex;
       flex-direction: column;
       gap: 12px;
@@ -442,19 +607,57 @@
       color: #6b7280;
       margin-top: 40px;
       font-style: italic;
+      font-size: 0.92rem;
     }
 
     .message-card {
+      position: relative;
       background-color: var(--bg-panel);
       border-left: 4px solid var(--accent);
       border-radius: 8px;
-      padding: 12px 16px;
+      padding: 12px 14px;
       display: flex;
-      flex-direction: column;
-      gap: 6px;
+      gap: 10px;
+      align-items: flex-start;
       box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
       animation: fadeIn 0.2s ease;
-      transition: opacity 0.2s, border-color 0.2s, background-color 0.2s;
+      transition: opacity 0.2s, border-color 0.2s, background-color 0.2s, box-shadow 0.2s;
+    }
+
+    .message-card.editing {
+      box-shadow: 0 0 0 1px var(--accent), 0 4px 12px rgba(0, 0, 0, 0.45);
+    }
+
+    /* Post de Continuação (C): recuado para a direita + linha curva conectora */
+    .message-card.is-continuation {
+      margin-left: 42px;
+      margin-top: -4px;
+      background-color: #191924;
+      border-left: 3px solid var(--accent);
+    }
+
+    .message-card.is-continuation::before {
+      content: '';
+      position: absolute;
+      left: -24px;
+      top: -12px;
+      width: 20px;
+      height: 40px;
+      border-left: 2.5px solid var(--accent);
+      border-bottom: 2.5px solid var(--accent);
+      border-bottom-left-radius: 12px;
+      pointer-events: none;
+    }
+
+    .message-card.is-continuation.has-next-continuation::after {
+      content: '';
+      position: absolute;
+      left: -24px;
+      top: 12px;
+      bottom: -14px;
+      width: 2.5px;
+      background-color: var(--accent);
+      pointer-events: none;
     }
 
     .message-card.seen {
@@ -473,17 +676,14 @@
       to { opacity: 1; transform: translateY(0); }
     }
 
-    .msg-header {
+    /* Coluna esquerda: Checkbox de Visto + Botão C (Continue) + Botão Editar */
+    .msg-controls-col {
       display: flex;
-      justify-content: space-between;
+      flex-direction: column;
       align-items: center;
-      gap: 10px;
-    }
-
-    .msg-name-group {
-      display: flex;
-      align-items: center;
-      gap: 10px;
+      gap: 6px;
+      padding-top: 2px;
+      flex-shrink: 0;
     }
 
     .msg-check {
@@ -519,26 +719,84 @@
       line-height: 1;
     }
 
+    .btn-continue,
+    .btn-edit {
+      width: 19px;
+      height: 19px;
+      border: 2px solid var(--border-input);
+      border-radius: 4px;
+      background-color: var(--bg-main);
+      color: var(--text-muted);
+      font-size: 0.72rem;
+      font-weight: bold;
+      line-height: 1;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+    }
+
+    .btn-edit {
+      font-size: 0.68rem;
+    }
+
+    .btn-continue:hover,
+    .btn-edit:hover {
+      border-color: var(--accent);
+      color: var(--accent-soft);
+    }
+
+    .btn-continue.active,
+    .btn-edit.active {
+      background-color: var(--accent-btn);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .msg-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      min-width: 0;
+    }
+
+    .msg-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
     .msg-name {
       font-weight: bold;
-      font-size: 1.05rem;
+      font-size: 1rem;
       color: var(--accent-soft);
+      word-break: break-word;
     }
 
     .msg-meta {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
+      margin-left: auto;
+      flex-shrink: 0;
     }
 
     .msg-time {
       background-color: var(--border);
       color: #38bdf8;
-      padding: 2px 8px;
+      padding: 2px 7px;
       border-radius: 4px;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       font-weight: bold;
       font-family: monospace;
+    }
+
+    .msg-time.is-c {
+      color: var(--accent-soft);
     }
 
     .btn-delete {
@@ -546,7 +804,7 @@
       border: none;
       color: #6b7280;
       cursor: pointer;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
     }
 
     .btn-delete:hover {
@@ -556,45 +814,158 @@
     .msg-action {
       font-style: italic;
       color: var(--text-muted);
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       white-space: pre-wrap;
-      padding-left: 29px;
     }
 
     .msg-speech {
       color: #f3f4f6;
-      font-size: 1rem;
+      font-size: 0.97rem;
       line-height: 1.4;
       white-space: pre-wrap;
-      padding-left: 29px;
     }
 
-    /* Formulário Inferior */
+    /* Formulário Inferior Compacto */
     #input-area {
       background-color: var(--bg-panel);
       border-top: 2px solid var(--border);
-      padding: 15px 20px;
+      padding: 12px 16px;
+      flex-shrink: 0;
+    }
+
+    #input-area.hidden {
+      display: none;
     }
 
     #script-form {
       max-width: 900px;
       margin: 0 auto;
       display: grid;
-      grid-template-columns: 1fr 140px;
-      gap: 10px;
+      grid-template-columns: 1fr 120px;
+      gap: 8px;
+      align-items: start;
     }
 
-    /* Janelinha dropdown de OCs na barra de Nome */
-    .name-wrapper {
-      position: relative;
+    .name-row {
       display: flex;
-    }
-
-    .name-wrapper input {
+      gap: 6px;
+      align-items: stretch;
       width: 100%;
     }
 
-    #oc-dropdown {
+    .name-wrapper {
+      position: relative;
+      display: flex;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .name-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px;
+      width: 100%;
+      min-height: 38px;
+      background-color: var(--bg-main);
+      border: 1px solid var(--border-input);
+      border-radius: 6px;
+      padding: 3px 8px;
+      transition: border-color 0.2s;
+      cursor: text;
+    }
+
+    .name-bar:focus-within {
+      border-color: var(--accent);
+    }
+
+    .name-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      align-items: center;
+    }
+
+    .name-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background-color: var(--border);
+      border: 1px solid var(--accent);
+      color: var(--accent-soft);
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 2px 5px 2px 7px;
+      border-radius: 5px;
+      line-height: 1.2;
+    }
+
+    .name-chip-remove {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 0.9rem;
+      line-height: 1;
+      padding: 0 2px;
+      border-radius: 3px;
+    }
+
+    .name-chip-remove:hover {
+      color: #ef4444;
+    }
+
+    .name-bar input#input-nome {
+      flex: 1;
+      min-width: 85px;
+      background: transparent;
+      border: none;
+      color: var(--text-main);
+      font-size: 0.92rem;
+      padding: 4px 2px;
+      outline: none;
+    }
+
+    .btn-speaker-action {
+      background-color: var(--border);
+      color: var(--accent-soft);
+      border: 1px solid var(--border-input);
+      border-radius: 6px;
+      width: 38px;
+      min-height: 38px;
+      font-size: 1.2rem;
+      font-weight: bold;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+    }
+
+    .btn-speaker-action:hover {
+      background-color: var(--accent-btn);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    #input-time {
+      font-family: monospace;
+      text-align: center;
+      letter-spacing: 1px;
+      height: 38px;
+    }
+
+    #input-time.locked-c {
+      background-color: var(--border);
+      border-color: var(--accent);
+      color: var(--accent-soft);
+      font-weight: bold;
+      cursor: not-allowed;
+      letter-spacing: 0;
+    }
+
+    .oc-dropdown {
       display: none;
       position: absolute;
       bottom: calc(100% + 6px);
@@ -604,13 +975,13 @@
       border: 1px solid var(--accent);
       border-radius: 8px;
       box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.55);
-      max-height: 210px;
+      max-height: 200px;
       overflow-y: auto;
       z-index: 100;
       padding: 4px;
     }
 
-    #oc-dropdown.open {
+    .oc-dropdown.open {
       display: block;
     }
 
@@ -618,9 +989,14 @@
       padding: 8px 12px;
       border-radius: 6px;
       cursor: pointer;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       color: var(--text-main);
       transition: background 0.15s;
+    }
+
+    .oc-option.builtin {
+      color: var(--accent-soft);
+      font-weight: bold;
     }
 
     .oc-option:hover {
@@ -628,26 +1004,25 @@
       color: #ffffff;
     }
 
-    .oc-empty {
-      padding: 8px 12px;
-      font-size: 0.85rem;
-      color: var(--text-muted);
-      font-style: italic;
+    .oc-divider {
+      height: 1px;
+      background-color: var(--border);
+      margin: 4px 6px;
     }
 
-    #script-form input,
+    #script-form > input,
     #script-form textarea {
       background-color: var(--bg-main);
       border: 1px solid var(--border-input);
       color: var(--text-main);
-      padding: 10px 12px;
+      padding: 8px 10px;
       border-radius: 6px;
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       outline: none;
       transition: border-color 0.2s;
     }
 
-    #script-form input:focus,
+    #script-form > input:focus,
     #script-form textarea:focus {
       border-color: var(--accent);
     }
@@ -655,26 +1030,27 @@
     .full-row {
       grid-column: 1 / -1;
       display: flex;
-      gap: 10px;
+      gap: 8px;
     }
 
     .full-row textarea {
       flex: 1;
       resize: vertical;
-      min-height: 52px;
-      max-height: 160px;
+      min-height: 44px;
+      max-height: 130px;
     }
 
     #btn-post {
       background-color: var(--accent-btn);
       color: #ffffff;
       border: none;
-      padding: 0 24px;
+      padding: 0 18px;
       border-radius: 6px;
-      font-size: 1rem;
+      font-size: 0.95rem;
       font-weight: bold;
       cursor: pointer;
       transition: background 0.2s;
+      flex-shrink: 0;
     }
 
     #btn-post:hover {
@@ -684,13 +1060,13 @@
     #error-msg {
       grid-column: 1 / -1;
       color: #f87171;
-      font-size: 0.85rem;
+      font-size: 0.82rem;
       display: none;
     }
 
     @media (max-width: 600px) {
       header {
-        padding: 12px 14px;
+        padding: 10px 12px;
       }
       .theme-picker {
         position: fixed;
@@ -713,23 +1089,18 @@
         width: 30px;
         height: 30px;
       }
-      .create-room-bar {
-        flex-direction: column;
-      }
-      .create-room-bar button {
-        padding: 12px;
-      }
       #script-form {
-        grid-template-columns: 1fr;
+        grid-template-columns: 1fr 86px;
       }
-      .full-row {
-        flex-direction: column;
+      .message-card.is-continuation {
+        margin-left: 32px;
       }
-      #btn-post {
-        padding: 12px;
+      .message-card.is-continuation::before {
+        left: -19px;
+        width: 16px;
       }
-      .cast-item input.cast-name-input {
-        width: 110px;
+      .message-card.is-continuation.has-next-continuation::after {
+        left: -19px;
       }
     }
   </style>
@@ -738,14 +1109,15 @@
 
   <header>
     <div class="header-left">
-      <button id="btn-back" class="btn-back" style="display: none;" onclick="voltarParaSalas()">← Salas</button>
+      <button id="btn-back" class="btn-back" style="display: none;" onclick="voltarParaSalas()">←</button>
       <h1 id="header-title">OC Note</h1>
+      <input type="text" id="room-title-input" placeholder="Nome da sala" style="display: none;" />
     </div>
 
     <div class="header-right">
       <!-- Bolinha que abre/fecha a janelinha vertical de Cor Secundária -->
       <div class="theme-wrapper" id="theme-wrapper">
-        <button type="button" id="theme-toggle-btn" title="Mudar cor secundária do OC Note"></button>
+        <button type="button" id="theme-toggle-btn" title="Mudar cor secundária"></button>
         <div class="theme-picker" id="theme-picker">
           <button type="button" class="color-dot" data-color="#a78bfa" style="background: #a78bfa;" title="Roxo"></button>
           <button type="button" class="color-dot" data-color="#f87171" style="background: #ef4444;" title="Vermelho"></button>
@@ -758,29 +1130,56 @@
         </div>
       </div>
 
-      <!-- Botões do Menu de Salas (Backup Completo) -->
+      <!-- Menu de 3 linhas (Menu de Salas) -->
       <div class="header-actions" id="rooms-actions">
-        <button class="btn-backup" onclick="exportarBackup()" title="Salva todas as salas e cenas em um arquivo">Salvar Backup</button>
-        <button onclick="document.getElementById('import-file').click()" title="Carrega um backup salvo anteriormente">Abrir Backup</button>
+        <button type="button" class="icon-btn" id="btn-open-drawer" title="Menu" onclick="abrirDrawer()">
+          <svg viewBox="0 0 24 24">
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+        </button>
         <input type="file" id="import-file" accept=".json" style="display: none;" onchange="importarBackup(event)" />
       </div>
 
-      <!-- Botões dentro da Sala de Roteiro -->
+      <!-- Botões dentro da Sala de Roteiro (Olho = Modo Análise, Lápis = Editar Elenco) -->
       <div class="header-actions" id="script-actions" style="display: none;">
-        <button id="btn-edit-cast" style="display: none;" onclick="abrirElenco()">Editar Elenco</button>
-        <button class="btn-download" onclick="baixarRoteiro()">Baixar .txt</button>
+        <button type="button" id="btn-analysis" class="icon-btn" title="Modo Análise" onclick="alternarModoAnalise()">
+          <svg viewBox="0 0 24 24">
+            <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"></path>
+            <circle cx="12" cy="12" r="3"></circle>
+          </svg>
+        </button>
+        <button type="button" id="btn-edit-cast" class="icon-btn" title="Editar Elenco" style="display: none;" onclick="abrirElenco()">
+          <svg viewBox="0 0 24 24">
+            <path d="M12 20h9"></path>
+            <path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4 12.5-12.5z"></path>
+          </svg>
+        </button>
       </div>
     </div>
   </header>
 
+  <!-- GAVETA LATERAL (MENU DE 3 LINHAS) -->
+  <div class="drawer-backdrop" id="drawer-backdrop" onclick="fecharDrawer()"></div>
+  <aside class="side-drawer" id="side-drawer">
+    <div class="drawer-header">
+      <span class="drawer-title">Menu</span>
+      <button type="button" class="drawer-close" onclick="fecharDrawer()">×</button>
+    </div>
+
+    <div class="drawer-actions">
+      <button type="button" class="drawer-btn primary" onclick="exportarBackup(); fecharDrawer();">Salvar Backup</button>
+      <button type="button" class="drawer-btn" onclick="document.getElementById('import-file').click(); fecharDrawer();">Abrir Backup</button>
+    </div>
+
+    <div class="drawer-footer">Versão: 1.0.0</div>
+  </aside>
+
   <!-- SALA 1: MENU DE SALAS / PROJETOS -->
   <section id="rooms-view">
-    <form class="create-room-bar" id="create-room-form">
-      <input type="text" id="new-room-name" placeholder="Nome do novo projeto (ex: React Jujutsu, Ep 01...)" required />
-      <button type="submit">+ Criar Sala</button>
-    </form>
-
     <div class="rooms-grid" id="rooms-grid"></div>
+    <button type="button" class="fab-add" id="fab-create-room" title="Criar nova sala" onclick="criarSalaDireto()">+</button>
   </section>
 
   <!-- SALA 2: ROTEIRO DA SALA SELECIONADA -->
@@ -803,22 +1202,29 @@
 
     <section id="input-area">
       <form id="script-form">
-        <div class="name-wrapper">
-          <input type="text" id="input-nome" placeholder="Nome (clique para escolher OC)" autocomplete="off" required />
-          <div id="oc-dropdown"></div>
+        <div class="name-row">
+          <div class="name-wrapper">
+            <div class="name-bar" id="name-bar" onclick="inputNome.focus()">
+              <div class="name-chips" id="name-chips"></div>
+              <input type="text" id="input-nome" placeholder="Nome" autocomplete="off" />
+            </div>
+            <div id="oc-dropdown" class="oc-dropdown"></div>
+          </div>
+          <button type="button" id="btn-add-speaker" class="btn-speaker-action" title="Adicionar personagem na caixa">+</button>
         </div>
-        <input type="text" id="input-time" placeholder="Time (ex: 01:25)" required />
+
+        <input type="text" id="input-time" inputmode="numeric" maxlength="5" placeholder="00:00" autocomplete="off" required />
 
         <div class="full-row">
-          <textarea id="input-acao" placeholder="Ação (ex: olha sério, cruza os braços e suspira antes de responder...)" required></textarea>
+          <textarea id="input-acao" placeholder="Ação" required></textarea>
         </div>
 
         <div class="full-row">
-          <textarea id="input-falas" placeholder="Falas do personagem..." required></textarea>
+          <textarea id="input-falas" placeholder="Falas" required></textarea>
           <button type="submit" id="btn-post">Postar</button>
         </div>
 
-        <span id="error-msg">Preencha Nome, Ação, Falas e Time antes de postar!</span>
+        <span id="error-msg">Preencha Nome, Ação, Falas e Time (00:00) antes de postar!</span>
       </form>
     </section>
   </section>
@@ -828,32 +1234,347 @@
     const scriptView = document.getElementById('script-view');
     const btnBack = document.getElementById('btn-back');
     const headerTitle = document.getElementById('header-title');
+    const roomTitleInput = document.getElementById('room-title-input');
     const roomsActions = document.getElementById('rooms-actions');
     const scriptActions = document.getElementById('script-actions');
 
-    const createRoomForm = document.getElementById('create-room-form');
-    const newRoomInput = document.getElementById('new-room-name');
+    const drawerBackdrop = document.getElementById('drawer-backdrop');
+    const sideDrawer = document.getElementById('side-drawer');
+
     const roomsGrid = document.getElementById('rooms-grid');
 
     const castPanel = document.getElementById('cast-panel');
     const castList = document.getElementById('cast-list');
     const castTitle = document.getElementById('cast-title');
     const btnEditCast = document.getElementById('btn-edit-cast');
+    const btnAnalysis = document.getElementById('btn-analysis');
+    const inputArea = document.getElementById('input-area');
 
     const form = document.getElementById('script-form');
     const chatContainer = document.getElementById('chat-container');
     const errorMsg = document.getElementById('error-msg');
+    const nameChips = document.getElementById('name-chips');
     const inputNome = document.getElementById('input-nome');
     const ocDropdown = document.getElementById('oc-dropdown');
+    const btnAddSpeaker = document.getElementById('btn-add-speaker');
     const inputAcao = document.getElementById('input-acao');
     const inputFalas = document.getElementById('input-falas');
     const inputTime = document.getElementById('input-time');
+    const btnPost = document.getElementById('btn-post');
 
     const themeWrapper = document.getElementById('theme-wrapper');
     const themeToggleBtn = document.getElementById('theme-toggle-btn');
     const themePicker = document.getElementById('theme-picker');
     const customColorInput = document.getElementById('custom-color-input');
     const colorDots = document.querySelectorAll('.color-dot');
+
+    const OPCOES_FIXAS = ['All', 'Nada'];
+    let nomesSelecionados = [];
+    let modoAnalise = false;
+    let continueAlvoIndex = null;
+    let editandoIndex = null;
+
+    /* ================= GAVETA LATERAL (MENU DE 3 LINHAS) ================= */
+    function abrirDrawer() {
+      sideDrawer.classList.add('open');
+      drawerBackdrop.classList.add('open');
+    }
+
+    function fecharDrawer() {
+      sideDrawer.classList.remove('open');
+      drawerBackdrop.classList.remove('open');
+    }
+
+    /* ================= TÍTULO EDITÁVEL DENTRO DA SALA ================= */
+    roomTitleInput.addEventListener('input', () => {
+      const sala = getSalaAtual();
+      if (!sala) return;
+      sala.nome = roomTitleInput.value;
+      salvarLocal();
+    });
+
+    roomTitleInput.addEventListener('blur', () => {
+      const sala = getSalaAtual();
+      if (!sala) return;
+      if (!roomTitleInput.value.trim()) {
+        sala.nome = 'Sem título';
+        roomTitleInput.value = 'Sem título';
+        salvarLocal();
+      }
+    });
+
+    /* ================= CONTINUE (C) ================= */
+    function travarTimeEmC() {
+      inputTime.value = 'C';
+      inputTime.readOnly = true;
+      inputTime.classList.add('locked-c');
+      inputTime.required = false;
+    }
+
+    function destravarTime() {
+      inputTime.readOnly = false;
+      inputTime.disabled = false;
+      inputTime.classList.remove('locked-c');
+      inputTime.placeholder = '00:00';
+      inputTime.required = true;
+    }
+
+    function limparContinue() {
+      continueAlvoIndex = null;
+      inputTime.value = '';
+      destravarTime();
+    }
+
+    function ativarContinue(index) {
+      if (editandoIndex !== null) {
+        limparEdicao();
+      }
+      if (continueAlvoIndex === index) {
+        limparContinue();
+        renderizarRoteiro();
+        return;
+      }
+      continueAlvoIndex = index;
+      travarTimeEmC();
+      renderizarRoteiro();
+      inputNome.focus();
+    }
+
+    /* ================= EDITAR POST ================= */
+    function limparEdicao() {
+      editandoIndex = null;
+      btnPost.textContent = 'Postar';
+      destravarTime();
+      inputTime.value = '';
+      inputAcao.value = '';
+      inputFalas.value = '';
+      resetarCamposNome();
+      errorMsg.style.display = 'none';
+    }
+
+    function editarItem(index) {
+      const sala = getSalaAtual();
+      if (!sala || !sala.itens[index]) return;
+
+      if (editandoIndex === index) {
+        limparEdicao();
+        renderizarRoteiro();
+        return;
+      }
+
+      if (continueAlvoIndex !== null) {
+        limparContinue();
+      }
+
+      if (modoAnalise) {
+        alternarModoAnalise();
+      }
+
+      const item = sala.itens[index];
+      editandoIndex = index;
+
+      if (item.nome && item.nome.trim() !== '') {
+        nomesSelecionados = item.nome.split(/\s*&\s*/).map(n => n.trim()).filter(Boolean);
+      } else {
+        nomesSelecionados = ['Nada'];
+      }
+      inputNome.value = '';
+      renderizarChips();
+
+      inputAcao.value = item.acao || '';
+      inputFalas.value = item.falas || '';
+
+      const isCont = Boolean(item.isContinue) || item.time === 'C';
+      if (isCont) {
+        travarTimeEmC();
+      } else {
+        destravarTime();
+        inputTime.value = item.time || '';
+      }
+
+      btnPost.textContent = 'Salvar';
+      errorMsg.style.display = 'none';
+      renderizarRoteiro();
+      inputNome.focus();
+    }
+
+    /* ================= BARRA DE NOMES COM QUADRADINHOS (CHIPS) ================= */
+    function renderizarChips() {
+      nameChips.innerHTML = '';
+
+      nomesSelecionados.forEach((nome, index) => {
+        const chip = document.createElement('span');
+        chip.className = 'name-chip';
+
+        const texto = document.createElement('span');
+        texto.textContent = nome;
+
+        const btnRemove = document.createElement('button');
+        btnRemove.type = 'button';
+        btnRemove.className = 'name-chip-remove';
+        btnRemove.title = 'Remover personagem';
+        btnRemove.textContent = '×';
+        btnRemove.onclick = (e) => {
+          e.stopPropagation();
+          nomesSelecionados.splice(index, 1);
+          renderizarChips();
+          inputNome.focus();
+        };
+
+        chip.appendChild(texto);
+        chip.appendChild(btnRemove);
+        nameChips.appendChild(chip);
+      });
+
+      inputNome.placeholder = nomesSelecionados.length === 0 ? 'Nome' : 'Adicionar...';
+    }
+
+    function adicionarChipNome(valor) {
+      const limpo = valor.trim();
+      if (!limpo) return;
+      if (!nomesSelecionados.includes(limpo)) {
+        nomesSelecionados.push(limpo);
+      }
+      inputNome.value = '';
+      renderizarChips();
+    }
+
+    function resetarCamposNome() {
+      nomesSelecionados = [];
+      inputNome.value = '';
+      renderizarChips();
+    }
+
+    function formatarListaNomes(nomes) {
+      const filtrados = nomes.filter(n => n.toLowerCase() !== 'nada');
+      if (filtrados.length === 0) return '';
+      return filtrados.join(' & ');
+    }
+
+    function preencherDropdown() {
+      const sala = getSalaAtual();
+      ocDropdown.innerHTML = '';
+
+      OPCOES_FIXAS.forEach(nomeFixo => {
+        const opt = document.createElement('div');
+        opt.className = 'oc-option builtin';
+        opt.textContent = nomeFixo;
+        opt.onmousedown = (e) => {
+          e.preventDefault();
+          adicionarChipNome(nomeFixo);
+          ocDropdown.classList.remove('open');
+        };
+        ocDropdown.appendChild(opt);
+      });
+
+      if (!sala) return;
+      garantirElenco(sala);
+      const ocsValidos = sala.personagens.filter(p => p.nome.trim() !== '');
+
+      if (ocsValidos.length > 0) {
+        const divider = document.createElement('div');
+        divider.className = 'oc-divider';
+        ocDropdown.appendChild(divider);
+
+        ocsValidos.forEach(oc => {
+          const opt = document.createElement('div');
+          opt.className = 'oc-option';
+          opt.textContent = oc.nome.trim();
+          opt.onmousedown = (e) => {
+            e.preventDefault();
+            adicionarChipNome(oc.nome.trim());
+            ocDropdown.classList.remove('open');
+          };
+          ocDropdown.appendChild(opt);
+        });
+      }
+    }
+
+    btnAddSpeaker.addEventListener('click', () => {
+      if (inputNome.value.trim() !== '') {
+        adicionarChipNome(inputNome.value);
+        ocDropdown.classList.remove('open');
+      } else {
+        inputNome.focus();
+        preencherDropdown();
+        ocDropdown.classList.add('open');
+      }
+    });
+
+    inputNome.addEventListener('focus', () => {
+      preencherDropdown();
+      ocDropdown.classList.add('open');
+    });
+
+    inputNome.addEventListener('click', () => {
+      preencherDropdown();
+      ocDropdown.classList.add('open');
+    });
+
+    inputNome.addEventListener('blur', () => {
+      ocDropdown.classList.remove('open');
+    });
+
+    inputNome.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        adicionarChipNome(inputNome.value);
+        ocDropdown.classList.remove('open');
+      } else if (e.key === 'Backspace' && inputNome.value === '' && nomesSelecionados.length > 0) {
+        nomesSelecionados.pop();
+        renderizarChips();
+      }
+    });
+
+    /* ================= MODO DE ANÁLISE (OLHO) ================= */
+    function alternarModoAnalise() {
+      modoAnalise = !modoAnalise;
+      const sala = getSalaAtual();
+
+      if (modoAnalise) {
+        inputArea.classList.add('hidden');
+        castPanel.classList.add('hidden');
+        btnEditCast.style.display = 'none';
+        btnAnalysis.classList.add('active');
+        btnAnalysis.title = 'Sair da Análise';
+      } else {
+        inputArea.classList.remove('hidden');
+        btnAnalysis.classList.remove('active');
+        btnAnalysis.title = 'Modo Análise';
+        if (sala) aplicarVisibilidadeElenco(sala);
+      }
+    }
+
+    /* ================= MÁSCARA DE TIME (SÓ NÚMEROS + : FIXO) ================= */
+    function timeTravadoEmC() {
+      return inputTime.readOnly && inputTime.classList.contains('locked-c');
+    }
+
+    inputTime.addEventListener('input', () => {
+      if (timeTravadoEmC()) {
+        inputTime.value = 'C';
+        return;
+      }
+      const digitos = inputTime.value.replace(/\D/g, '').slice(0, 4);
+      if (digitos.length >= 3) {
+        inputTime.value = digitos.slice(0, 2) + ':' + digitos.slice(2);
+      } else if (digitos.length === 2) {
+        inputTime.value = digitos + ':';
+      } else {
+        inputTime.value = digitos;
+      }
+    });
+
+    inputTime.addEventListener('keydown', (e) => {
+      if (timeTravadoEmC()) {
+        e.preventDefault();
+        return;
+      }
+      if (e.key === 'Backspace' && inputTime.value.endsWith(':') && inputTime.value.length === 3) {
+        e.preventDefault();
+        inputTime.value = inputTime.value.slice(0, 1);
+      }
+    });
 
     /* ================= TEMA / COR SECUNDÁRIA ================= */
     const TEMAS_PRONTOS = {
@@ -1049,7 +1770,7 @@
     function aplicarVisibilidadeElenco(sala) {
       if (sala.elencoPronto) {
         castPanel.classList.add('hidden');
-        btnEditCast.style.display = 'inline-block';
+        btnEditCast.style.display = 'inline-flex';
       } else {
         castPanel.classList.remove('hidden');
         btnEditCast.style.display = 'none';
@@ -1130,54 +1851,12 @@
       renderizarElenco();
     }
 
-    /* ================= JANELINHA DROPDOWN DE OCs ================= */
-    function renderizarDropdownOCs() {
-      const sala = getSalaAtual();
-      if (!sala) return;
-      garantirElenco(sala);
-
-      const ocsValidos = sala.personagens.filter(p => p.nome.trim() !== '');
-
-      ocDropdown.innerHTML = '';
-
-      if (ocsValidos.length === 0) {
-        ocDropdown.innerHTML = '<div class="oc-empty">Clique em "Editar Elenco" lá em cima para adicionar seus OCs!</div>';
-        return;
-      }
-
-      ocsValidos.forEach(oc => {
-        const opt = document.createElement('div');
-        opt.className = 'oc-option';
-        opt.textContent = oc.nome.trim();
-        opt.onmousedown = (e) => {
-          e.preventDefault();
-          inputNome.value = oc.nome.trim();
-          ocDropdown.classList.remove('open');
-        };
-        ocDropdown.appendChild(opt);
-      });
-    }
-
-    inputNome.addEventListener('focus', () => {
-      renderizarDropdownOCs();
-      ocDropdown.classList.add('open');
-    });
-
-    inputNome.addEventListener('click', () => {
-      renderizarDropdownOCs();
-      ocDropdown.classList.add('open');
-    });
-
-    inputNome.addEventListener('blur', () => {
-      ocDropdown.classList.remove('open');
-    });
-
     /* ================= FUNÇÕES DAS SALAS ================= */
     function renderizarSalas() {
       roomsGrid.innerHTML = '';
 
       if (salas.length === 0) {
-        roomsGrid.innerHTML = '<p class="empty-msg" style="grid-column: 1 / -1;">Nenhuma sala criada ainda. Digite um nome acima e clique em "+ Criar Sala"!</p>';
+        roomsGrid.innerHTML = '<p class="empty-msg" style="grid-column: 1 / -1;">Nenhuma sala criada ainda. Toque no botão "+" abaixo!</p>';
         return;
       }
 
@@ -1189,9 +1868,10 @@
 
         const qtd = sala.itens.length;
         const textoQtd = qtd === 1 ? '1 cena' : `${qtd} cenas`;
+        const tituloExibir = sala.nome && sala.nome.trim() !== '' ? sala.nome : 'Sem título';
 
         card.innerHTML = `
-          <div class="room-title">${escapeHTML(sala.nome)}</div>
+          <div class="room-title">${escapeHTML(tituloExibir)}</div>
           <div class="room-footer">
             <span>${textoQtd}</span>
             <button class="room-delete" title="Apagar sala" onclick="event.stopPropagation(); apagarSala('${sala.id}')">Apagar</button>
@@ -1202,14 +1882,11 @@
       });
     }
 
-    createRoomForm.addEventListener('submit', function(e) {
-      e.preventDefault();
-      const nome = newRoomInput.value.trim();
-      if (!nome) return;
-
+    /* Cria sala direto e já entra nela para definir o nome */
+    function criarSalaDireto() {
       const novaSala = {
         id: Date.now().toString(),
-        nome: nome,
+        nome: '',
         itens: [],
         personagens: [{ nome: '' }, { nome: '' }, { nome: '' }, { nome: '' }, { nome: '' }],
         elencoPronto: false
@@ -1217,46 +1894,77 @@
 
       salas.unshift(novaSala);
       salvarLocal();
-      newRoomInput.value = '';
-      renderizarSalas();
-    });
+      abrirSala(novaSala.id, true);
+    }
 
     function apagarSala(id) {
       const sala = salas.find(s => s.id === id);
       if (!sala) return;
-      if (confirm(`Tem certeza que deseja apagar a sala "${sala.nome}" e todas as falas dela?`)) {
+      const nomeExibir = sala.nome && sala.nome.trim() !== '' ? sala.nome : 'Sem título';
+      if (confirm(`Tem certeza que deseja apagar a sala "${nomeExibir}" e todas as falas dela?`)) {
         salas = salas.filter(s => s.id !== id);
         salvarLocal();
         renderizarSalas();
       }
     }
 
-    function abrirSala(id) {
+    function abrirSala(id, focarTitulo = false) {
       salaAtualId = id;
       const sala = getSalaAtual();
       if (!sala) return;
       garantirElenco(sala);
+
+      fecharDrawer();
+      modoAnalise = false;
+      limparContinue();
+      limparEdicao();
+      inputArea.classList.remove('hidden');
+      btnAnalysis.classList.remove('active');
+      btnAnalysis.title = 'Modo Análise';
 
       roomsView.style.display = 'none';
       scriptView.style.display = 'flex';
       btnBack.style.display = 'inline-block';
       roomsActions.style.display = 'none';
       scriptActions.style.display = 'flex';
-      headerTitle.textContent = sala.nome;
+
+      headerTitle.style.display = 'none';
+      roomTitleInput.style.display = 'block';
+      roomTitleInput.value = sala.nome || '';
 
       aplicarVisibilidadeElenco(sala);
       renderizarElenco();
       renderizarRoteiro();
+
+      if (focarTitulo) {
+        roomTitleInput.focus();
+      }
     }
 
     function voltarParaSalas() {
+      const sala = getSalaAtual();
+      if (sala && (!sala.nome || !sala.nome.trim())) {
+        sala.nome = 'Sem título';
+        salvarLocal();
+      }
+
       salaAtualId = null;
+      modoAnalise = false;
+      limparContinue();
+      limparEdicao();
+      inputArea.classList.remove('hidden');
+      btnAnalysis.classList.remove('active');
+      btnAnalysis.title = 'Modo Análise';
+
       scriptView.style.display = 'none';
       roomsView.style.display = 'block';
       btnBack.style.display = 'none';
       roomsActions.style.display = 'flex';
       scriptActions.style.display = 'none';
       btnEditCast.style.display = 'none';
+
+      roomTitleInput.style.display = 'none';
+      headerTitle.style.display = 'block';
       headerTitle.textContent = 'OC Note';
 
       renderizarSalas();
@@ -1282,27 +1990,46 @@
 
       sala.itens.forEach((item, index) => {
         const card = document.createElement('div');
-        card.className = 'message-card' + (item.visto ? ' seen' : '');
+        const isCont = Boolean(item.isContinue) || item.time === 'C';
+        const nextItem = sala.itens[index + 1];
+        const hasNextCont = nextItem && (Boolean(nextItem.isContinue) || nextItem.time === 'C');
+
+        card.className = 'message-card'
+          + (item.visto ? ' seen' : '')
+          + (isCont ? ' is-continuation' : '')
+          + (isCont && hasNextCont ? ' has-next-continuation' : '')
+          + (editandoIndex === index ? ' editing' : '');
+
+        const nomeExibir = item.nome && item.nome.toLowerCase() !== 'nada' ? item.nome : '';
+        const spanNome = nomeExibir ? `<span class="msg-name">${escapeHTML(nomeExibir)}</span>` : '<span></span>';
+        const cAtivo = continueAlvoIndex === index ? ' active' : '';
+        const editAtivo = editandoIndex === index ? ' active' : '';
 
         card.innerHTML = `
-          <div class="msg-header">
-            <div class="msg-name-group">
-              <input type="checkbox" class="msg-check" title="Marcar como visto" ${item.visto ? 'checked' : ''} onchange="alternarVisto(${index})" />
-              <span class="msg-name">${escapeHTML(item.nome)}</span>
-            </div>
-            <div class="msg-meta">
-              <span class="msg-time">${escapeHTML(item.time)}</span>
-              <button class="btn-delete" title="Apagar fala" onclick="apagarItem(${index})">✖</button>
-            </div>
+          <div class="msg-controls-col">
+            <input type="checkbox" class="msg-check" title="Marcar como visto" ${item.visto ? 'checked' : ''} onchange="alternarVisto(${index})" />
+            <button type="button" class="btn-continue${cAtivo}" title="Continuar no mesmo tempo (C)" onclick="ativarContinue(${index})">C</button>
+            <button type="button" class="btn-edit${editAtivo}" title="Editar este post" onclick="editarItem(${index})">✎</button>
           </div>
-          <div class="msg-action">*${escapeHTML(item.acao)}*</div>
-          <div class="msg-speech">"${escapeHTML(item.falas)}"</div>
+          <div class="msg-body">
+            <div class="msg-header">
+              ${spanNome}
+              <div class="msg-meta">
+                <span class="msg-time${isCont ? ' is-c' : ''}">${escapeHTML(item.time)}</span>
+                <button class="btn-delete" title="Apagar fala" onclick="apagarItem(${index})">✖</button>
+              </div>
+            </div>
+            <div class="msg-action">*${escapeHTML(item.acao)}*</div>
+            <div class="msg-speech">"${escapeHTML(item.falas)}"</div>
+          </div>
         `;
 
         chatContainer.appendChild(card);
       });
 
-      chatContainer.scrollTop = chatContainer.scrollHeight;
+      if (continueAlvoIndex === null && editandoIndex === null) {
+        chatContainer.scrollTop = chatContainer.scrollHeight;
+      }
     }
 
     form.addEventListener('submit', function(e) {
@@ -1310,26 +2037,66 @@
       const sala = getSalaAtual();
       if (!sala) return;
 
-      const nome = inputNome.value.trim();
+      if (inputNome.value.trim() !== '') {
+        adicionarChipNome(inputNome.value);
+      }
+
+      const nome = formatarListaNomes(nomesSelecionados);
       const acao = inputAcao.value.trim();
       const falas = inputFalas.value.trim();
-      const time = inputTime.value.trim();
 
-      if (!nome || !acao || !falas || !time) {
+      if (editandoIndex !== null && editandoIndex >= 0 && editandoIndex < sala.itens.length) {
+        const alvo = sala.itens[editandoIndex];
+        const isCont = Boolean(alvo.isContinue) || alvo.time === 'C';
+        const time = isCont ? 'C' : inputTime.value.trim();
+
+        if (nomesSelecionados.length === 0 || !acao || !falas || (!isCont && !/^\d{2}:\d{2}$/.test(time))) {
+          errorMsg.style.display = 'block';
+          return;
+        }
+
+        errorMsg.style.display = 'none';
+        alvo.nome = nome;
+        alvo.acao = acao;
+        alvo.falas = falas;
+        alvo.time = time;
+        alvo.isContinue = isCont;
+
+        limparEdicao();
+        salvarLocal();
+        renderizarRoteiro();
+        inputNome.focus();
+        return;
+      }
+
+      const emContinue = continueAlvoIndex !== null && continueAlvoIndex >= 0 && continueAlvoIndex < sala.itens.length;
+      const time = emContinue ? 'C' : inputTime.value.trim();
+
+      if (nomesSelecionados.length === 0 || !acao || !falas || (!emContinue && !/^\d{2}:\d{2}$/.test(time))) {
         errorMsg.style.display = 'block';
         return;
       }
 
       errorMsg.style.display = 'none';
 
-      sala.itens.push({ nome, acao, falas, time, visto: false });
+      if (emContinue) {
+        let insertIdx = continueAlvoIndex + 1;
+        while (insertIdx < sala.itens.length && (sala.itens[insertIdx].isContinue || sala.itens[insertIdx].time === 'C')) {
+          insertIdx++;
+        }
+        sala.itens.splice(insertIdx, 0, { nome, acao, falas, time: 'C', isContinue: true, visto: false });
+        limparContinue();
+      } else {
+        sala.itens.push({ nome, acao, falas, time, isContinue: false, visto: false });
+        inputTime.value = '';
+      }
+
       salvarLocal();
       renderizarRoteiro();
 
-      inputNome.value = '';
+      resetarCamposNome();
       inputAcao.value = '';
       inputFalas.value = '';
-      inputTime.value = '';
       inputNome.focus();
     });
 
@@ -1337,40 +2104,25 @@
       const sala = getSalaAtual();
       if (!sala) return;
       sala.itens.splice(index, 1);
+
+      if (continueAlvoIndex === index) {
+        limparContinue();
+      } else if (continueAlvoIndex !== null && index < continueAlvoIndex) {
+        continueAlvoIndex--;
+      }
+
+      if (editandoIndex === index) {
+        limparEdicao();
+      } else if (editandoIndex !== null && index < editandoIndex) {
+        editandoIndex--;
+      }
+
       salvarLocal();
       renderizarRoteiro();
     }
 
-    function baixarRoteiro() {
-      const sala = getSalaAtual();
-      if (!sala || sala.itens.length === 0) {
-        alert('Não há nenhuma cena nesta sala para baixar!');
-        return;
-      }
-
-      const conteudo = sala.itens
-        .map(i => {
-          const check = i.visto ? '[✓] ' : '';
-          return `${check}[${i.time}] ${i.nome} (*${i.acao}*): "${i.falas}"`;
-        })
-        .join('\n\n');
-
-      const blob = new Blob([conteudo], { type: 'text/plain;charset=utf-8' });
-      const url = URL.createObjectURL(blob);
-
-      const nomeArquivo = sala.nome.toLowerCase().replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '') || 'roteiro';
-
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = `${nomeArquivo}.txt`;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-
-      URL.revokeObjectURL(url);
-    }
-
-    // Inicia na tela de salas
+    // Inicia na tela de salas e prepara o campo de nome inicial
+    resetarCamposNome();
     renderizarSalas();
   </script>
 
