@@ -16,10 +16,38 @@
       --bg-main: #121218;
       --bg-panel: #1e1e2a;
       --bg-sub: #181822;
+      --bg-card: rgba(30, 30, 42, 0.94);
+      --bg-card-cont: rgba(25, 25, 36, 0.94);
+      --bg-card-seen: rgba(22, 22, 32, 0.9);
+      --bg-card-highlight: rgba(45, 42, 66, 0.96);
+      --bg-toast: rgba(30, 30, 42, 0.96);
+      --bg-overlay: rgba(12, 12, 18, 0.58);
       --border: #2e2e40;
       --border-input: #3f3f58;
       --text-main: #f0f0f5;
+      --text-speech: #f3f4f6;
       --text-muted: #9ca3af;
+      --text-number: rgba(156, 163, 175, 0.42);
+      --shadow-card: 0 2px 8px rgba(0, 0, 0, 0.4);
+    }
+
+    body.light-mode {
+      --bg-main: #f3f4f8;
+      --bg-panel: #ffffff;
+      --bg-sub: #e9ecf3;
+      --bg-card: rgba(255, 255, 255, 0.96);
+      --bg-card-cont: rgba(246, 247, 252, 0.96);
+      --bg-card-seen: rgba(235, 237, 243, 0.9);
+      --bg-card-highlight: rgba(237, 233, 254, 0.98);
+      --bg-toast: rgba(255, 255, 255, 0.98);
+      --bg-overlay: rgba(245, 246, 250, 0.55);
+      --border: #d8dce6;
+      --border-input: #c3c9d9;
+      --text-main: #181822;
+      --text-speech: #1f2937;
+      --text-muted: #5b6475;
+      --text-number: rgba(91, 100, 117, 0.52);
+      --shadow-card: 0 2px 8px rgba(0, 0, 0, 0.08);
     }
 
     * {
@@ -38,19 +66,24 @@
       height: 100vh;
       height: 100dvh;
       overflow: hidden;
+      transition: background-color 0.2s, color 0.2s;
     }
 
-    /* Esconde a barra de rolagem branca mantendo a rolagem funcionando */
+    /* Esconde a barra de rolagem mantendo a rolagem funcionando */
     #chat-container,
     #rooms-view,
-    .oc-dropdown {
+    .oc-dropdown,
+    .export-list,
+    .quick-cast-list {
       scrollbar-width: none;
       -ms-overflow-style: none;
     }
 
     #chat-container::-webkit-scrollbar,
     #rooms-view::-webkit-scrollbar,
-    .oc-dropdown::-webkit-scrollbar {
+    .oc-dropdown::-webkit-scrollbar,
+    .export-list::-webkit-scrollbar,
+    .quick-cast-list::-webkit-scrollbar {
       display: none;
     }
 
@@ -111,7 +144,7 @@
     .header-right {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       flex-shrink: 0;
     }
 
@@ -132,7 +165,7 @@
       background-color: var(--border-input);
     }
 
-    /* Botões de ícone no cabeçalho (Hambúrguer, Imagem, Olho, Lápis) */
+    /* Botões de ícone no cabeçalho (Sol/Lua, Hambúrguer, Lupa, Imagem, Olho, Lápis) */
     .icon-btn {
       background-color: var(--border);
       color: var(--text-main);
@@ -171,7 +204,8 @@
 
     /* Bolinha & Janelinha Vertical de Cor Secundária */
     .theme-wrapper,
-    .bg-wrapper {
+    .bg-wrapper,
+    .search-wrapper {
       position: relative;
       display: flex;
       align-items: center;
@@ -181,12 +215,13 @@
       width: 26px;
       height: 26px;
       border-radius: 50%;
-      border: 2px solid #ffffff;
+      border: 2px solid var(--text-main);
       background-color: var(--accent);
       cursor: pointer;
-      box-shadow: 0 0 8px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 0 8px rgba(0, 0, 0, 0.25);
       transition: transform 0.15s;
       padding: 0;
+      margin-right: 2px;
     }
 
     #theme-toggle-btn:hover {
@@ -206,12 +241,79 @@
       border: 1px solid var(--accent);
       padding: 10px 8px;
       border-radius: 12px;
-      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.65);
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35);
       z-index: 300;
     }
 
     .theme-picker.open {
       display: flex;
+    }
+
+    /* Menu rápido de pesquisa por número do post */
+    .search-popover {
+      display: none;
+      position: absolute;
+      top: calc(100% + 10px);
+      right: 0;
+      background-color: var(--bg-panel);
+      border: 1px solid var(--accent);
+      border-radius: 10px;
+      padding: 8px;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35);
+      z-index: 300;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 175px;
+    }
+
+    .search-popover.open {
+      display: flex;
+    }
+
+    .search-row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    #search-post-input {
+      width: 105px;
+      background-color: var(--bg-main);
+      border: 1px solid var(--border-input);
+      border-radius: 6px;
+      color: var(--text-main);
+      font-size: 0.9rem;
+      font-family: monospace;
+      padding: 6px 8px;
+      outline: none;
+      text-align: center;
+    }
+
+    #search-post-input:focus {
+      border-color: var(--accent);
+    }
+
+    #btn-search-go {
+      background-color: var(--accent-btn);
+      color: #ffffff;
+      border: none;
+      border-radius: 6px;
+      padding: 6px 12px;
+      font-size: 0.85rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    #btn-search-go:hover {
+      background-color: var(--accent-btn-hover);
+    }
+
+    #search-feedback {
+      font-size: 0.76rem;
+      color: #ef4444;
+      text-align: center;
+      display: none;
     }
 
     /* Menu rápido de plano de fundo */
@@ -225,7 +327,7 @@
       border: 1px solid var(--accent);
       border-radius: 10px;
       padding: 6px;
-      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.65);
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35);
       z-index: 300;
       flex-direction: column;
       gap: 4px;
@@ -254,7 +356,7 @@
     }
 
     .bg-menu-btn.danger {
-      color: #f87171;
+      color: #ef4444;
     }
 
     .bg-menu-btn.danger:hover {
@@ -277,7 +379,7 @@
     }
 
     .color-dot.active {
-      border-color: #ffffff;
+      border-color: var(--text-main);
       transform: scale(1.12);
     }
 
@@ -305,14 +407,242 @@
     .header-actions {
       display: flex;
       align-items: center;
+      gap: 6px;
+    }
+
+    /* ================= MODAIS (CONFIRMAÇÃO DE DELETE & EXPORTAÇÃO) ================= */
+    .confirm-backdrop {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(0, 0, 0, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 600;
+    }
+
+    .confirm-backdrop.open {
+      display: flex;
+    }
+
+    .confirm-box {
+      background-color: var(--bg-panel);
+      border: 1px solid var(--border-input);
+      border-radius: 12px;
+      padding: 20px;
+      width: 100%;
+      max-width: 340px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      animation: fadeIn 0.16s ease;
+    }
+
+    .confirm-text {
+      font-size: 0.96rem;
+      color: var(--text-main);
+      line-height: 1.4;
+      text-align: center;
+    }
+
+    .export-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
       gap: 8px;
+    }
+
+    .export-title {
+      font-size: 1rem;
+      font-weight: bold;
+      color: var(--accent);
+    }
+
+    .export-toggle-all {
+      background: transparent;
+      border: none;
+      color: var(--accent);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 4px 6px;
+      border-radius: 6px;
+    }
+
+    .export-toggle-all:hover {
+      background-color: var(--border);
+    }
+
+    .export-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 260px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+
+    .export-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background-color: var(--bg-main);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      cursor: pointer;
+      transition: border-color 0.15s;
+    }
+
+    .export-item:hover {
+      border-color: var(--accent);
+    }
+
+    .export-item input[type="checkbox"] {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 19px;
+      height: 19px;
+      border: 2px solid var(--border-input);
+      border-radius: 4px;
+      background-color: var(--bg-panel);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .export-item input[type="checkbox"]:checked {
+      background-color: var(--accent-btn);
+      border-color: var(--accent);
+    }
+
+    .export-item input[type="checkbox"]:checked::after {
+      content: '✓';
+      color: #ffffff;
+      font-size: 0.8rem;
+      font-weight: bold;
+      line-height: 1;
+    }
+
+    .export-item-info {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .export-item-name {
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .export-item-count {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    .confirm-actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    .confirm-btn {
+      flex: 1;
+      border: none;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .confirm-btn.cancel {
+      background-color: var(--border);
+      color: var(--text-main);
+    }
+
+    .confirm-btn.cancel:hover {
+      background-color: var(--border-input);
+    }
+
+    .confirm-btn.danger {
+      background-color: #dc2626;
+      color: #ffffff;
+    }
+
+    .confirm-btn.danger:hover {
+      background-color: #b91c1c;
+    }
+
+    .confirm-btn.primary {
+      background-color: #059669;
+      color: #ffffff;
+    }
+
+    .confirm-btn.primary:hover {
+      background-color: #047857;
+    }
+
+    /* ================= TOAST DISCRETO DE DESFAZER (CANTO SUPERIOR DIREITO) ================= */
+    #undo-toast {
+      position: fixed;
+      top: 66px;
+      right: 14px;
+      background-color: var(--bg-toast);
+      border: 1px solid var(--accent);
+      border-radius: 10px;
+      padding: 9px 12px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      z-index: 550;
+      opacity: 0;
+      transform: translateY(-10px);
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      font-size: 0.85rem;
+      color: var(--text-main);
+    }
+
+    #undo-toast.show {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
+    #btn-undo-delete {
+      background: transparent;
+      border: none;
+      color: var(--accent);
+      font-weight: bold;
+      font-size: 0.85rem;
+      cursor: pointer;
+      padding: 3px 6px;
+      border-radius: 5px;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    #btn-undo-delete:hover {
+      background-color: var(--border);
+      color: var(--text-main);
     }
 
     /* ================= GAVETA LATERAL (MENU DE 3 LINHAS) ================= */
     .drawer-backdrop {
       position: fixed;
       inset: 0;
-      background-color: rgba(0, 0, 0, 0.55);
+      background-color: rgba(0, 0, 0, 0.5);
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.22s ease;
@@ -333,7 +663,7 @@
       max-width: 80vw;
       background-color: var(--bg-panel);
       border-left: 2px solid var(--border);
-      box-shadow: -8px 0 28px rgba(0, 0, 0, 0.65);
+      box-shadow: -8px 0 28px rgba(0, 0, 0, 0.4);
       transform: translateX(100%);
       transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
       z-index: 450;
@@ -450,6 +780,7 @@
       justify-content: space-between;
       gap: 10px;
       cursor: pointer;
+      box-shadow: var(--shadow-card);
       transition: transform 0.15s, border-color 0.2s;
     }
 
@@ -476,7 +807,7 @@
     .room-delete {
       background: transparent;
       border: none;
-      color: #6b7280;
+      color: var(--text-muted);
       cursor: pointer;
       font-size: 0.85rem;
       padding: 4px 6px;
@@ -506,7 +837,7 @@
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.6);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
       transition: transform 0.15s, background 0.15s;
       z-index: 200;
       padding: 0;
@@ -559,7 +890,7 @@
     .cast-title {
       font-size: 0.85rem;
       font-weight: bold;
-      color: var(--accent-soft);
+      color: var(--accent);
     }
 
     .cast-controls {
@@ -629,7 +960,7 @@
     .btn-cast-remove {
       background: transparent;
       border: none;
-      color: #6b7280;
+      color: var(--text-muted);
       cursor: pointer;
       font-size: 0.9rem;
       padding: 2px 6px;
@@ -657,7 +988,7 @@
       content: '';
       position: absolute;
       inset: 0;
-      background: rgba(12, 12, 18, 0.58);
+      background: var(--bg-overlay);
       pointer-events: none;
       z-index: 0;
     }
@@ -678,7 +1009,7 @@
 
     .empty-msg {
       text-align: center;
-      color: #9ca3af;
+      color: var(--text-muted);
       margin-top: 40px;
       font-style: italic;
       font-size: 0.92rem;
@@ -686,27 +1017,51 @@
 
     .message-card {
       position: relative;
-      background-color: rgba(30, 30, 42, 0.94);
+      background-color: var(--bg-card);
       border-left: 4px solid var(--accent);
       border-radius: 8px;
       padding: 12px 14px;
       display: flex;
       gap: 10px;
       align-items: flex-start;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+      box-shadow: var(--shadow-card);
       animation: fadeIn 0.2s ease;
       transition: opacity 0.2s, border-color 0.2s, background-color 0.2s, box-shadow 0.2s;
     }
 
+    /* Post rápido de linha única (Olho fechado / Boca) */
+    .message-card.is-quick {
+      padding: 8px 14px;
+      align-items: center;
+    }
+
+    .message-card.is-quick .msg-quick-text {
+      font-size: 0.94rem;
+      font-style: italic;
+      color: var(--accent);
+      line-height: 1.3;
+      word-break: break-word;
+    }
+
+    .message-card.seen .msg-quick-text {
+      text-decoration: line-through;
+    }
+
     .message-card.editing {
-      box-shadow: 0 0 0 1px var(--accent), 0 4px 12px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 0 0 1px var(--accent), 0 4px 12px rgba(0, 0, 0, 0.25);
+    }
+
+    /* Destaque temporário ao buscar um post pela lupa */
+    .message-card.search-highlight {
+      box-shadow: 0 0 0 2px var(--accent), 0 0 18px rgba(167, 139, 250, 0.45);
+      background-color: var(--bg-card-highlight);
     }
 
     /* Post de Continuação (C): recuado para a direita + linha curva conectora */
     .message-card.is-continuation {
       margin-left: 42px;
       margin-top: -4px;
-      background-color: rgba(25, 25, 36, 0.94);
+      background-color: var(--bg-card-cont);
       border-left: 3px solid var(--accent);
     }
 
@@ -735,9 +1090,9 @@
     }
 
     .message-card.seen {
-      opacity: 0.45;
-      border-left-color: #4b5563;
-      background-color: rgba(22, 22, 32, 0.9);
+      opacity: 0.48;
+      border-left-color: #6b7280;
+      background-color: var(--bg-card-seen);
     }
 
     .message-card.seen .msg-speech,
@@ -819,7 +1174,7 @@
     .btn-continue:hover,
     .btn-edit:hover {
       border-color: var(--accent);
-      color: var(--accent-soft);
+      color: var(--accent);
     }
 
     .btn-continue.active,
@@ -840,20 +1195,20 @@
     .msg-header {
       display: flex;
       justify-content: space-between;
-      align-items: center;
+      align-items: flex-start;
       gap: 8px;
     }
 
     .msg-name {
       font-weight: bold;
       font-size: 1rem;
-      color: var(--accent-soft);
+      color: var(--accent);
       word-break: break-word;
     }
 
     .msg-meta {
       display: flex;
-      align-items: center;
+      align-items: flex-start;
       gap: 8px;
       margin-left: auto;
       flex-shrink: 0;
@@ -861,7 +1216,7 @@
 
     .msg-time {
       background-color: var(--border);
-      color: #38bdf8;
+      color: #0284c7;
       padding: 2px 7px;
       border-radius: 4px;
       font-size: 0.78rem;
@@ -869,20 +1224,43 @@
       font-family: monospace;
     }
 
+    body:not(.light-mode) .msg-time {
+      color: #38bdf8;
+    }
+
     .msg-time.is-c {
-      color: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    /* Coluna do X + numeração sutil abaixo */
+    .msg-delete-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      line-height: 1;
     }
 
     .btn-delete {
       background: transparent;
       border: none;
-      color: #6b7280;
+      color: var(--text-muted);
       cursor: pointer;
       font-size: 0.88rem;
+      line-height: 1;
+      padding: 0;
     }
 
     .btn-delete:hover {
       color: #ef4444;
+    }
+
+    .msg-number {
+      font-size: 0.68rem;
+      font-family: monospace;
+      color: var(--text-number);
+      user-select: none;
+      letter-spacing: -0.2px;
     }
 
     .msg-action {
@@ -893,7 +1271,7 @@
     }
 
     .msg-speech {
-      color: #f3f4f6;
+      color: var(--text-speech);
       font-size: 0.97rem;
       line-height: 1.4;
       white-space: pre-wrap;
@@ -903,13 +1281,124 @@
     #input-area {
       background-color: var(--bg-panel);
       border-top: 2px solid var(--border);
-      padding: 12px 16px;
+      padding: 8px 16px 12px;
       flex-shrink: 0;
       z-index: 10;
     }
 
     #input-area.hidden {
       display: none;
+    }
+
+    /* Barra de botões rápidos acima do painel de ações (Olho fechado & Boca) */
+    .quick-actions-wrapper {
+      position: relative;
+      max-width: 900px;
+      margin: 0 auto 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .quick-action-btn {
+      background-color: var(--bg-main);
+      color: var(--text-muted);
+      border: 1px solid var(--border-input);
+      border-radius: 7px;
+      height: 32px;
+      padding: 0 11px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+    }
+
+    .quick-action-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .quick-action-btn.active {
+      background-color: var(--accent-btn);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .quick-action-btn svg {
+      width: 18px;
+      height: 18px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .quick-cast-popover {
+      display: none;
+      position: absolute;
+      bottom: calc(100% + 8px);
+      left: 0;
+      background-color: var(--bg-panel);
+      border: 1px solid var(--accent);
+      border-radius: 10px;
+      padding: 8px;
+      min-width: 200px;
+      max-width: 290px;
+      box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.35);
+      z-index: 250;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .quick-cast-popover.open {
+      display: flex;
+    }
+
+    .quick-cast-title {
+      font-size: 0.76rem;
+      font-weight: bold;
+      color: var(--accent);
+      padding: 2px 6px 4px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .quick-cast-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      max-height: 210px;
+      overflow-y: auto;
+    }
+
+    .quick-cast-option {
+      background-color: var(--bg-main);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      border-radius: 6px;
+      padding: 8px 10px;
+      font-size: 0.88rem;
+      text-align: left;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .quick-cast-option:hover {
+      background-color: var(--accent-btn);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .quick-cast-empty {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      padding: 8px 6px;
+      text-align: center;
+      font-style: italic;
     }
 
     #script-form {
@@ -967,7 +1456,7 @@
       gap: 4px;
       background-color: var(--border);
       border: 1px solid var(--accent);
-      color: var(--accent-soft);
+      color: var(--text-main);
       font-size: 0.82rem;
       font-weight: 600;
       padding: 2px 5px 2px 7px;
@@ -1003,7 +1492,7 @@
 
     .btn-speaker-action {
       background-color: var(--border);
-      color: var(--accent-soft);
+      color: var(--accent);
       border: 1px solid var(--border-input);
       border-radius: 6px;
       width: 38px;
@@ -1034,7 +1523,7 @@
     #input-time.locked-c {
       background-color: var(--border);
       border-color: var(--accent);
-      color: var(--accent-soft);
+      color: var(--accent);
       font-weight: bold;
       cursor: not-allowed;
       letter-spacing: 0;
@@ -1049,7 +1538,7 @@
       background-color: var(--bg-panel);
       border: 1px solid var(--accent);
       border-radius: 8px;
-      box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.55);
+      box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.35);
       max-height: 200px;
       overflow-y: auto;
       z-index: 100;
@@ -1070,7 +1559,7 @@
     }
 
     .oc-option.builtin {
-      color: var(--accent-soft);
+      color: var(--accent);
       font-weight: bold;
     }
 
@@ -1134,14 +1623,19 @@
 
     #error-msg {
       grid-column: 1 / -1;
-      color: #f87171;
+      color: #ef4444;
       font-size: 0.82rem;
       display: none;
     }
 
     @media (max-width: 600px) {
       header {
-        padding: 10px 12px;
+        padding: 10px 10px;
+        gap: 6px;
+      }
+      .icon-btn {
+        width: 33px;
+        height: 33px;
       }
       .theme-picker {
         position: fixed;
@@ -1154,7 +1648,7 @@
         padding: 12px 16px;
         gap: 10px;
         width: auto;
-        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.85);
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
       }
       .color-dot {
         width: 28px;
@@ -1190,23 +1684,39 @@
     </div>
 
     <div class="header-right">
-      <!-- Bolinha que abre/fecha a janelinha vertical de Cor Secundária -->
-      <div class="theme-wrapper" id="theme-wrapper">
-        <button type="button" id="theme-toggle-btn" title="Mudar cor secundária"></button>
-        <div class="theme-picker" id="theme-picker">
-          <button type="button" class="color-dot" data-color="#a78bfa" style="background: #a78bfa;" title="Roxo"></button>
-          <button type="button" class="color-dot" data-color="#f87171" style="background: #ef4444;" title="Vermelho"></button>
-          <button type="button" class="color-dot" data-color="#facc15" style="background: #eab308;" title="Amarelo"></button>
-          <button type="button" class="color-dot" data-color="#38bdf8" style="background: #0ea5e9;" title="Azul"></button>
-          <button type="button" class="color-dot" data-color="#4ade80" style="background: #22c55e;" title="Verde"></button>
-          <button type="button" class="color-dot" data-color="#f472b6" style="background: #ec4899;" title="Rosa"></button>
-          <button type="button" class="color-dot" data-color="#fb923c" style="background: #f97316;" title="Laranja"></button>
-          <input type="color" id="custom-color-input" value="#a78bfa" title="Escolher outra cor" />
-        </div>
-      </div>
-
-      <!-- Menu de 3 linhas (Menu de Salas) -->
+      <!-- Controles exclusivos da tela inicial (Cor secundária, Sol/Lua, Menu) -->
       <div class="header-actions" id="rooms-actions">
+        <div class="theme-wrapper" id="theme-wrapper">
+          <button type="button" id="theme-toggle-btn" title="Mudar cor secundária"></button>
+          <div class="theme-picker" id="theme-picker">
+            <button type="button" class="color-dot" data-color="#a78bfa" style="background: #a78bfa;" title="Roxo"></button>
+            <button type="button" class="color-dot" data-color="#f87171" style="background: #ef4444;" title="Vermelho"></button>
+            <button type="button" class="color-dot" data-color="#facc15" style="background: #eab308;" title="Amarelo"></button>
+            <button type="button" class="color-dot" data-color="#38bdf8" style="background: #0ea5e9;" title="Azul"></button>
+            <button type="button" class="color-dot" data-color="#4ade80" style="background: #22c55e;" title="Verde"></button>
+            <button type="button" class="color-dot" data-color="#f472b6" style="background: #ec4899;" title="Rosa"></button>
+            <button type="button" class="color-dot" data-color="#fb923c" style="background: #f97316;" title="Laranja"></button>
+            <input type="color" id="custom-color-input" value="#a78bfa" title="Escolher outra cor" />
+          </div>
+        </div>
+
+        <button type="button" class="icon-btn" id="btn-mode-toggle" title="Mudar para modo claro" onclick="alternarModoClaroNoturno()">
+          <svg id="icon-sun" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="4"></circle>
+            <line x1="12" y1="2" x2="12" y2="5"></line>
+            <line x1="12" y1="19" x2="12" y2="22"></line>
+            <line x1="4.93" y1="4.93" x2="7.05" y2="7.05"></line>
+            <line x1="16.95" y1="16.95" x2="19.07" y2="19.07"></line>
+            <line x1="2" y1="12" x2="5" y2="12"></line>
+            <line x1="19" y1="12" x2="22" y2="12"></line>
+            <line x1="4.93" y1="19.07" x2="7.05" y2="16.95"></line>
+            <line x1="16.95" y1="7.05" x2="19.07" y2="4.93"></line>
+          </svg>
+          <svg id="icon-moon" viewBox="0 0 24 24" style="display: none;">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+
         <button type="button" class="icon-btn" id="btn-open-drawer" title="Menu" onclick="abrirDrawer()">
           <svg viewBox="0 0 24 24">
             <line x1="3" y1="6" x2="21" y2="6"></line>
@@ -1217,8 +1727,24 @@
         <input type="file" id="import-file" accept=".json" style="display: none;" onchange="importarBackup(event)" />
       </div>
 
-      <!-- Botões dentro da Sala de Roteiro (Imagem = Fundo, Olho = Modo Análise, Lápis = Editar Elenco) -->
+      <!-- Botões dentro da Sala de Roteiro (Lupa, Imagem, Olho, Lápis) -->
       <div class="header-actions" id="script-actions" style="display: none;">
+        <div class="search-wrapper" id="search-wrapper">
+          <button type="button" id="btn-search" class="icon-btn" title="Buscar número do post" onclick="aoClicarBotaoBusca(event)">
+            <svg viewBox="0 0 24 24">
+              <circle cx="11" cy="11" r="7"></circle>
+              <line x1="16.5" y1="16.5" x2="21" y2="21"></line>
+            </svg>
+          </button>
+          <div class="search-popover" id="search-popover">
+            <div class="search-row">
+              <input type="text" id="search-post-input" inputmode="numeric" placeholder="# Nº" />
+              <button type="button" id="btn-search-go" onclick="buscarPostPorNumero()">Ir</button>
+            </div>
+            <span id="search-feedback">Post não encontrado</span>
+          </div>
+        </div>
+
         <div class="bg-wrapper" id="bg-wrapper">
           <button type="button" id="btn-bg" class="icon-btn" title="Plano de fundo" onclick="aoClicarBotaoFundo(event)">
             <svg viewBox="0 0 24 24">
@@ -1250,6 +1776,38 @@
     </div>
   </header>
 
+  <!-- MODAL DE CONFIRMAÇÃO PARA DELETAR POST -->
+  <div class="confirm-backdrop" id="confirm-delete-modal" onclick="fecharConfirmacaoDelete(event)">
+    <div class="confirm-box" onclick="event.stopPropagation()">
+      <p class="confirm-text">Deseja realmente deletar este post?</p>
+      <div class="confirm-actions">
+        <button type="button" class="confirm-btn cancel" onclick="fecharConfirmacaoDelete()">Cancelar</button>
+        <button type="button" class="confirm-btn danger" onclick="confirmarDeletePost()">Deletar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL DE EXPORTAÇÃO COM SELEÇÃO DE SALAS -->
+  <div class="confirm-backdrop" id="export-modal" onclick="fecharModalExportar()">
+    <div class="confirm-box" onclick="event.stopPropagation()">
+      <div class="export-header">
+        <span class="export-title">Exportar salas</span>
+        <button type="button" class="export-toggle-all" id="btn-export-toggle-all" onclick="alternarSelecionarTodasExportar()">Desmarcar todas</button>
+      </div>
+      <div class="export-list" id="export-list"></div>
+      <div class="confirm-actions">
+        <button type="button" class="confirm-btn cancel" onclick="fecharModalExportar()">Cancelar</button>
+        <button type="button" class="confirm-btn primary" onclick="confirmarExportarBackup()">Exportar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- JANELINHA DISCRETA DE DESFAZER (CANTO SUPERIOR DIREITO) -->
+  <div id="undo-toast" role="status" aria-live="polite">
+    <span>Post deletado.</span>
+    <button type="button" id="btn-undo-delete" onclick="desfazerDelete()">Desfazer</button>
+  </div>
+
   <!-- GAVETA LATERAL (MENU DE 3 LINHAS) -->
   <div class="drawer-backdrop" id="drawer-backdrop" onclick="fecharDrawer()"></div>
   <aside class="side-drawer" id="side-drawer">
@@ -1259,7 +1817,7 @@
     </div>
 
     <div class="drawer-actions">
-      <button type="button" class="drawer-btn primary" onclick="exportarBackup(); fecharDrawer();">Salvar Backup</button>
+      <button type="button" class="drawer-btn primary" onclick="abrirModalExportar(); fecharDrawer();">Salvar Backup</button>
       <button type="button" class="drawer-btn" onclick="document.getElementById('import-file').click(); fecharDrawer();">Abrir Backup</button>
     </div>
 
@@ -1293,6 +1851,31 @@
     </div>
 
     <section id="input-area">
+      <!-- Botões rápidos acima do painel de ações (Olho fechado e Boca) -->
+      <div class="quick-actions-wrapper" id="quick-actions-wrapper">
+        <button type="button" class="quick-action-btn" id="btn-quick-blink" title="Personagem Piscou" onclick="abrirMenuAcaoRapida('blink', event)">
+          <svg viewBox="0 0 24 24">
+            <path d="M3 10c2.2 3.2 5.4 5 9 5s6.8-1.8 9-5"></path>
+            <line x1="6.5" y1="13.5" x2="5" y2="16"></line>
+            <line x1="12" y1="15" x2="12" y2="18"></line>
+            <line x1="17.5" y1="13.5" x2="19" y2="16"></line>
+          </svg>
+        </button>
+
+        <button type="button" class="quick-action-btn" id="btn-quick-mouth" title="Personagem Abriu levemente a Boca" onclick="abrirMenuAcaoRapida('mouth', event)">
+          <svg viewBox="0 0 24 24">
+            <path d="M4 12c2.5-2.5 5.2-3.5 8-3.5s5.5 1 8 3.5"></path>
+            <path d="M4 12c2.5 2.8 5.2 4 8 4s5.5-1.2 8-4"></path>
+            <ellipse cx="12" cy="12" rx="3.2" ry="1.4"></ellipse>
+          </svg>
+        </button>
+
+        <div class="quick-cast-popover" id="quick-cast-popover">
+          <div class="quick-cast-title" id="quick-cast-title">Selecionar personagem</div>
+          <div class="quick-cast-list" id="quick-cast-list"></div>
+        </div>
+      </div>
+
       <form id="script-form">
         <div class="name-row">
           <div class="name-wrapper">
@@ -1333,6 +1916,25 @@
     const drawerBackdrop = document.getElementById('drawer-backdrop');
     const sideDrawer = document.getElementById('side-drawer');
 
+    const confirmDeleteModal = document.getElementById('confirm-delete-modal');
+    const exportModal = document.getElementById('export-modal');
+    const exportList = document.getElementById('export-list');
+    const btnExportToggleAll = document.getElementById('btn-export-toggle-all');
+    const undoToast = document.getElementById('undo-toast');
+
+    const searchWrapper = document.getElementById('search-wrapper');
+    const searchPopover = document.getElementById('search-popover');
+    const btnSearch = document.getElementById('btn-search');
+    const searchPostInput = document.getElementById('search-post-input');
+    const searchFeedback = document.getElementById('search-feedback');
+
+    const quickActionsWrapper = document.getElementById('quick-actions-wrapper');
+    const quickCastPopover = document.getElementById('quick-cast-popover');
+    const quickCastTitle = document.getElementById('quick-cast-title');
+    const quickCastList = document.getElementById('quick-cast-list');
+    const btnQuickBlink = document.getElementById('btn-quick-blink');
+    const btnQuickMouth = document.getElementById('btn-quick-mouth');
+
     const roomsGrid = document.getElementById('rooms-grid');
 
     const castPanel = document.getElementById('cast-panel');
@@ -1366,11 +1968,264 @@
     const customColorInput = document.getElementById('custom-color-input');
     const colorDots = document.querySelectorAll('.color-dot');
 
+    const btnModeToggle = document.getElementById('btn-mode-toggle');
+    const iconSun = document.getElementById('icon-sun');
+    const iconMoon = document.getElementById('icon-moon');
+
     const OPCOES_FIXAS = ['All', 'Nada'];
     let nomesSelecionados = [];
     let modoAnalise = false;
     let continueAlvoIndex = null;
     let editandoIndex = null;
+    let acaoRapidaAtiva = null;
+
+    let deletePendenteIndex = null;
+    let ultimoDeletado = null;
+    let undoTimer = null;
+    let highlightTimer = null;
+
+    /* ================= MODO CLARO / NOTURNO (SOL & LUA) ================= */
+    function aplicarModoClaroNoturno(modo) {
+      const claro = modo === 'light';
+      document.body.classList.toggle('light-mode', claro);
+      iconSun.style.display = claro ? 'none' : 'block';
+      iconMoon.style.display = claro ? 'block' : 'none';
+      btnModeToggle.title = claro ? 'Mudar para modo noturno' : 'Mudar para modo claro';
+
+      const metaTheme = document.querySelector('meta[name="theme-color"]');
+      if (metaTheme) metaTheme.setAttribute('content', claro ? '#ffffff' : '#1e1e2a');
+
+      try {
+        localStorage.setItem('ocNoteThemeMode', modo);
+      } catch (e) {}
+    }
+
+    function alternarModoClaroNoturno() {
+      themePicker.classList.remove('open');
+      const ehClaro = document.body.classList.contains('light-mode');
+      aplicarModoClaroNoturno(ehClaro ? 'dark' : 'light');
+    }
+
+    const modoSalvo = localStorage.getItem('ocNoteThemeMode') || 'dark';
+    aplicarModoClaroNoturno(modoSalvo);
+
+    /* ================= AÇÕES RÁPIDAS (OLHO FECHADO & BOCA) ================= */
+    function fecharMenuAcaoRapida() {
+      acaoRapidaAtiva = null;
+      quickCastPopover.classList.remove('open');
+      btnQuickBlink.classList.remove('active');
+      btnQuickMouth.classList.remove('active');
+    }
+
+    function abrirMenuAcaoRapida(tipo, e) {
+      e.stopPropagation();
+      const sala = getSalaAtual();
+      if (!sala) return;
+
+      themePicker.classList.remove('open');
+      bgMenu.classList.remove('open');
+      fecharBusca();
+
+      if (acaoRapidaAtiva === tipo) {
+        fecharMenuAcaoRapida();
+        return;
+      }
+
+      acaoRapidaAtiva = tipo;
+      btnQuickBlink.classList.toggle('active', tipo === 'blink');
+      btnQuickMouth.classList.toggle('active', tipo === 'mouth');
+      quickCastTitle.textContent = tipo === 'blink' ? 'Quem piscou?' : 'Quem abriu levemente a boca?';
+
+      garantirElenco(sala);
+      const elencoValido = sala.personagens
+        .map(p => p.nome.trim())
+        .filter(nome => nome !== '');
+
+      quickCastList.innerHTML = '';
+
+      if (elencoValido.length === 0) {
+        quickCastList.innerHTML = '<div class="quick-cast-empty">Adicione personagens no Elenco primeiro.</div>';
+      } else {
+        elencoValido.forEach(nome => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'quick-cast-option';
+          btn.textContent = nome;
+          btn.onclick = () => postarAcaoRapida(nome, tipo);
+          quickCastList.appendChild(btn);
+        });
+      }
+
+      quickCastPopover.classList.add('open');
+    }
+
+    function postarAcaoRapida(nome, tipo) {
+      const sala = getSalaAtual();
+      if (!sala) return;
+
+      const texto = tipo === 'blink'
+        ? `${nome} Piscou`
+        : `${nome} Abriu levemente a Boca`;
+
+      const novoItem = {
+        nome: nome,
+        acao: texto,
+        falas: '',
+        time: '',
+        isContinue: false,
+        isQuick: true,
+        visto: false
+      };
+
+      const emContinue = continueAlvoIndex !== null && continueAlvoIndex >= 0 && continueAlvoIndex < sala.itens.length;
+      if (emContinue) {
+        let insertIdx = continueAlvoIndex + 1;
+        while (insertIdx < sala.itens.length && (sala.itens[insertIdx].isContinue || sala.itens[insertIdx].time === 'C')) {
+          insertIdx++;
+        }
+        sala.itens.splice(insertIdx, 0, { ...novoItem, isContinue: true });
+        limparContinue();
+        salvarLocal();
+        fecharMenuAcaoRapida();
+        renderizarRoteiro(false);
+      } else {
+        sala.itens.push(novoItem);
+        salvarLocal();
+        fecharMenuAcaoRapida();
+        renderizarRoteiro(true);
+      }
+    }
+
+    /* ================= BUSCA POR NÚMERO DO POST (LUPA) ================= */
+    function fecharBusca() {
+      searchPopover.classList.remove('open');
+      btnSearch.classList.remove('active');
+      searchFeedback.style.display = 'none';
+    }
+
+    function aoClicarBotaoBusca(e) {
+      e.stopPropagation();
+      themePicker.classList.remove('open');
+      bgMenu.classList.remove('open');
+      fecharMenuAcaoRapida();
+
+      const abriu = searchPopover.classList.toggle('open');
+      btnSearch.classList.toggle('active', abriu);
+      searchFeedback.style.display = 'none';
+
+      if (abriu) {
+        searchPostInput.value = '';
+        setTimeout(() => searchPostInput.focus(), 50);
+      }
+    }
+
+    function buscarPostPorNumero() {
+      const sala = getSalaAtual();
+      if (!sala) return;
+
+      const limpo = searchPostInput.value.replace(/\D/g, '');
+      const numero = parseInt(limpo, 10);
+
+      if (!numero || numero < 1 || numero > sala.itens.length) {
+        searchFeedback.textContent = sala.itens.length === 0
+          ? 'Nenhum post ainda'
+          : `Digite de 1 a ${sala.itens.length}`;
+        searchFeedback.style.display = 'block';
+        return;
+      }
+
+      searchFeedback.style.display = 'none';
+      const alvo = chatContainer.querySelector(`.message-card[data-post-num="${numero}"]`);
+      if (alvo) {
+        fecharBusca();
+        alvo.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+        chatContainer.querySelectorAll('.message-card.search-highlight').forEach(el => {
+          el.classList.remove('search-highlight');
+        });
+        alvo.classList.add('search-highlight');
+        if (highlightTimer) clearTimeout(highlightTimer);
+        highlightTimer = setTimeout(() => {
+          alvo.classList.remove('search-highlight');
+          highlightTimer = null;
+        }, 2200);
+      }
+    }
+
+    searchPostInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        buscarPostPorNumero();
+      } else if (e.key === 'Escape') {
+        fecharBusca();
+      }
+    });
+
+    searchPostInput.addEventListener('input', () => {
+      searchFeedback.style.display = 'none';
+    });
+
+    /* ================= CONFIRMAÇÃO E DESFAZER DELETE ================= */
+    function pedirConfirmacaoDelete(index) {
+      deletePendenteIndex = index;
+      confirmDeleteModal.classList.add('open');
+    }
+
+    function fecharConfirmacaoDelete() {
+      deletePendenteIndex = null;
+      confirmDeleteModal.classList.remove('open');
+    }
+
+    function confirmarDeletePost() {
+      if (deletePendenteIndex === null) return;
+      const index = deletePendenteIndex;
+      fecharConfirmacaoDelete();
+      apagarItem(index);
+    }
+
+    function mostrarToastDesfazer() {
+      if (undoTimer) clearTimeout(undoTimer);
+      undoToast.classList.add('show');
+      undoTimer = setTimeout(() => {
+        undoToast.classList.remove('show');
+        ultimoDeletado = null;
+        undoTimer = null;
+      }, 6000);
+    }
+
+    function ocultarToastDesfazer() {
+      if (undoTimer) {
+        clearTimeout(undoTimer);
+        undoTimer = null;
+      }
+      undoToast.classList.remove('show');
+      ultimoDeletado = null;
+    }
+
+    function desfazerDelete() {
+      if (!ultimoDeletado) return;
+      const sala = salas.find(s => s.id === ultimoDeletado.salaId);
+      if (!sala) {
+        ocultarToastDesfazer();
+        return;
+      }
+
+      const pos = Math.min(ultimoDeletado.index, sala.itens.length);
+      sala.itens.splice(pos, 0, ultimoDeletado.item);
+
+      if (salaAtualId === sala.id) {
+        if (continueAlvoIndex !== null && pos <= continueAlvoIndex) {
+          continueAlvoIndex++;
+        }
+        if (editandoIndex !== null && pos <= editandoIndex) {
+          editandoIndex++;
+        }
+        renderizarRoteiro();
+      }
+
+      salvarLocal();
+      ocultarToastDesfazer();
+    }
 
     /* ================= GAVETA LATERAL (MENU DE 3 LINHAS) ================= */
     function abrirDrawer() {
@@ -1402,6 +2257,8 @@
       if (!sala) return;
 
       themePicker.classList.remove('open');
+      fecharBusca();
+      fecharMenuAcaoRapida();
 
       if (sala.fundo) {
         bgMenu.classList.toggle('open');
@@ -1725,6 +2582,7 @@
     function alternarModoAnalise() {
       modoAnalise = !modoAnalise;
       const sala = getSalaAtual();
+      fecharMenuAcaoRapida();
 
       if (modoAnalise) {
         inputArea.classList.add('hidden');
@@ -1823,6 +2681,8 @@
     themeToggleBtn.addEventListener('click', (e) => {
       e.stopPropagation();
       bgMenu.classList.remove('open');
+      fecharBusca();
+      fecharMenuAcaoRapida();
       themePicker.classList.toggle('open');
     });
 
@@ -1832,6 +2692,12 @@
       }
       if (bgMenu.classList.contains('open') && !bgWrapper.contains(e.target)) {
         bgMenu.classList.remove('open');
+      }
+      if (searchPopover.classList.contains('open') && !searchWrapper.contains(e.target)) {
+        fecharBusca();
+      }
+      if (quickCastPopover.classList.contains('open') && !quickActionsWrapper.contains(e.target)) {
+        fecharMenuAcaoRapida();
       }
     });
 
@@ -1901,14 +2767,77 @@
       return salas.find(s => s.id === salaAtualId);
     }
 
-    /* ================= BACKUP COMPLETO (.JSON) ================= */
-    function exportarBackup() {
+    /* ================= BACKUP SELETIVO (.JSON) ================= */
+    function atualizarTextoBotaoToggleExport() {
+      const checks = Array.from(exportList.querySelectorAll('input[type="checkbox"]'));
+      const todasMarcadas = checks.length > 0 && checks.every(c => c.checked);
+      btnExportToggleAll.textContent = todasMarcadas ? 'Desmarcar todas' : 'Marcar todas';
+    }
+
+    function abrirModalExportar() {
       if (salas.length === 0) {
-        alert('Não há nenhuma sala para fazer backup ainda!');
+        alert('Não há nenhuma sala para exportar ainda!');
         return;
       }
 
-      const dados = JSON.stringify(salas, null, 2);
+      exportList.innerHTML = '';
+
+      salas.forEach(sala => {
+        const label = document.createElement('label');
+        label.className = 'export-item';
+
+        const checkbox = document.createElement('input');
+        checkbox.type = 'checkbox';
+        checkbox.value = sala.id;
+        checkbox.checked = true;
+        checkbox.onchange = atualizarTextoBotaoToggleExport;
+
+        const info = document.createElement('div');
+        info.className = 'export-item-info';
+
+        const nomeSala = sala.nome && sala.nome.trim() !== '' ? sala.nome : 'Sem título';
+        const qtd = Array.isArray(sala.itens) ? sala.itens.length : 0;
+        const textoQtd = qtd === 1 ? '1 cena' : `${qtd} cenas`;
+
+        info.innerHTML = `
+          <span class="export-item-name">${escapeHTML(nomeSala)}</span>
+          <span class="export-item-count">${textoQtd}</span>
+        `;
+
+        label.appendChild(checkbox);
+        label.appendChild(info);
+        exportList.appendChild(label);
+      });
+
+      atualizarTextoBotaoToggleExport();
+      exportModal.classList.add('open');
+    }
+
+    function fecharModalExportar() {
+      exportModal.classList.remove('open');
+    }
+
+    function alternarSelecionarTodasExportar() {
+      const checks = Array.from(exportList.querySelectorAll('input[type="checkbox"]'));
+      const todasMarcadas = checks.length > 0 && checks.every(c => c.checked);
+      checks.forEach(c => {
+        c.checked = !todasMarcadas;
+      });
+      atualizarTextoBotaoToggleExport();
+    }
+
+    function confirmarExportarBackup() {
+      const idsSelecionados = new Set(
+        Array.from(exportList.querySelectorAll('input[type="checkbox"]:checked')).map(c => c.value)
+      );
+
+      if (idsSelecionados.size === 0) {
+        alert('Selecione pelo menos uma sala para exportar!');
+        return;
+      }
+
+      const salasParaExportar = salas.filter(s => idsSelecionados.has(s.id));
+      const dados = JSON.stringify(salasParaExportar, null, 2);
       const blob = new Blob([dados], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
 
@@ -1920,8 +2849,10 @@
       document.body.removeChild(link);
 
       URL.revokeObjectURL(url);
+      fecharModalExportar();
     }
 
+    /* Importar sempre mantém as salas existentes e adiciona as novas */
     function importarBackup(event) {
       const file = event.target.files[0];
       if (!file) return;
@@ -1934,26 +2865,31 @@
             throw new Error('Formato inválido');
           }
 
-          if (salas.length > 0) {
-            const substituir = confirm('Deseja SUBSTITUIR suas salas atuais pelo backup? (Clique em Cancelar para apenas JUNTAR ao que já está aqui)');
-            if (substituir) {
-              salas = dadosImportados;
-            } else {
-              const idsExistentes = new Set(salas.map(s => s.id));
-              dadosImportados.forEach(s => {
-                if (idsExistentes.has(s.id)) {
-                  s.id = Date.now().toString() + Math.floor(Math.random() * 1000);
-                }
-                salas.push(s);
-              });
+          const idsExistentes = new Set(salas.map(s => s.id));
+          let adicionadas = 0;
+
+          dadosImportados.forEach(s => {
+            if (!s || typeof s !== 'object') return;
+            const novaSala = { ...s };
+            if (!novaSala.id || idsExistentes.has(novaSala.id)) {
+              novaSala.id = Date.now().toString() + Math.floor(Math.random() * 100000);
             }
-          } else {
-            salas = dadosImportados;
-          }
+            if (!Array.isArray(novaSala.itens)) {
+              novaSala.itens = [];
+            }
+            garantirElenco(novaSala);
+            idsExistentes.add(novaSala.id);
+            salas.push(novaSala);
+            adicionadas++;
+          });
 
           salvarLocal();
           renderizarSalas();
-          alert('Backup carregado com sucesso!');
+          alert(
+            adicionadas === 1
+              ? '1 sala adicionada com sucesso!'
+              : `${adicionadas} salas adicionadas com sucesso!`
+          );
         } catch (err) {
           alert('Arquivo inválido! Escolha um arquivo de backup (.json) gerado pelo OC Note.');
         }
@@ -2116,6 +3052,12 @@
       garantirElenco(sala);
 
       fecharDrawer();
+      fecharBusca();
+      fecharMenuAcaoRapida();
+      fecharConfirmacaoDelete();
+      fecharModalExportar();
+      ocultarToastDesfazer();
+      themePicker.classList.remove('open');
       bgMenu.classList.remove('open');
       modoAnalise = false;
       limparContinue();
@@ -2137,7 +3079,7 @@
       aplicarFundoDaSala(sala);
       aplicarVisibilidadeElenco(sala);
       renderizarElenco();
-      renderizarRoteiro();
+      renderizarRoteiro(true);
 
       if (focarTitulo) {
         roomTitleInput.focus();
@@ -2151,6 +3093,11 @@
         salvarLocal();
       }
 
+      fecharBusca();
+      fecharMenuAcaoRapida();
+      fecharConfirmacaoDelete();
+      fecharModalExportar();
+      ocultarToastDesfazer();
       bgMenu.classList.remove('open');
       salaAtualId = null;
       modoAnalise = false;
@@ -2184,8 +3131,9 @@
       renderizarRoteiro();
     }
 
-    function renderizarRoteiro() {
+    function renderizarRoteiro(irParaFinal = false) {
       const sala = getSalaAtual();
+      const scrollAtual = chatContainer.scrollTop;
       chatContainer.innerHTML = '';
 
       if (!sala || sala.itens.length === 0) {
@@ -2194,49 +3142,73 @@
       }
 
       sala.itens.forEach((item, index) => {
+        const postNum = index + 1;
         const card = document.createElement('div');
         const isCont = Boolean(item.isContinue) || item.time === 'C';
+        const isQuick = Boolean(item.isQuick);
         const nextItem = sala.itens[index + 1];
         const hasNextCont = nextItem && (Boolean(nextItem.isContinue) || nextItem.time === 'C');
 
+        card.dataset.postNum = String(postNum);
         card.className = 'message-card'
+          + (isQuick ? ' is-quick' : '')
           + (item.visto ? ' seen' : '')
           + (isCont ? ' is-continuation' : '')
           + (isCont && hasNextCont ? ' has-next-continuation' : '')
           + (editandoIndex === index ? ' editing' : '');
 
-        const nomeExibir = item.nome && item.nome.toLowerCase() !== 'nada' ? item.nome : '';
-        const spanNome = nomeExibir ? `<span class="msg-name">${escapeHTML(nomeExibir)}</span>` : '<span></span>';
-        const falaHtml = item.falas && item.falas.trim() !== ''
-          ? `<div class="msg-speech">"${escapeHTML(item.falas)}"</div>`
-          : '';
-        const cAtivo = continueAlvoIndex === index ? ' active' : '';
-        const editAtivo = editandoIndex === index ? ' active' : '';
-
-        card.innerHTML = `
-          <div class="msg-controls-col">
-            <input type="checkbox" class="msg-check" title="Marcar como visto" ${item.visto ? 'checked' : ''} onchange="alternarVisto(${index})" />
-            <button type="button" class="btn-continue${cAtivo}" title="Continuar no mesmo tempo (C)" onclick="ativarContinue(${index})">C</button>
-            <button type="button" class="btn-edit${editAtivo}" title="Editar este post" onclick="editarItem(${index})">✎</button>
-          </div>
-          <div class="msg-body">
-            <div class="msg-header">
-              ${spanNome}
-              <div class="msg-meta">
-                <span class="msg-time${isCont ? ' is-c' : ''}">${escapeHTML(item.time)}</span>
-                <button class="btn-delete" title="Apagar fala" onclick="apagarItem(${index})">✖</button>
-              </div>
+        if (isQuick) {
+          card.innerHTML = `
+            <div class="msg-controls-col" style="flex-direction: row; padding-top: 0;">
+              <input type="checkbox" class="msg-check" title="Marcar como visto" ${item.visto ? 'checked' : ''} onchange="alternarVisto(${index})" />
             </div>
-            <div class="msg-action">*${escapeHTML(item.acao)}*</div>
-            ${falaHtml}
-          </div>
-        `;
+            <div class="msg-body">
+              <div class="msg-quick-text">${escapeHTML(item.acao || '')}</div>
+            </div>
+            <div class="msg-delete-col">
+              <button class="btn-delete" title="Apagar fala" onclick="pedirConfirmacaoDelete(${index})">✖</button>
+              <span class="msg-number">#${postNum}</span>
+            </div>
+          `;
+        } else {
+          const nomeExibir = item.nome && item.nome.toLowerCase() !== 'nada' ? item.nome : '';
+          const spanNome = nomeExibir ? `<span class="msg-name">${escapeHTML(nomeExibir)}</span>` : '<span></span>';
+          const falaHtml = item.falas && item.falas.trim() !== ''
+            ? `<div class="msg-speech">"${escapeHTML(item.falas)}"</div>`
+            : '';
+          const cAtivo = continueAlvoIndex === index ? ' active' : '';
+          const editAtivo = editandoIndex === index ? ' active' : '';
+
+          card.innerHTML = `
+            <div class="msg-controls-col">
+              <input type="checkbox" class="msg-check" title="Marcar como visto" ${item.visto ? 'checked' : ''} onchange="alternarVisto(${index})" />
+              <button type="button" class="btn-continue${cAtivo}" title="Continuar no mesmo tempo (C)" onclick="ativarContinue(${index})">C</button>
+              <button type="button" class="btn-edit${editAtivo}" title="Editar este post" onclick="editarItem(${index})">✎</button>
+            </div>
+            <div class="msg-body">
+              <div class="msg-header">
+                ${spanNome}
+                <div class="msg-meta">
+                  <span class="msg-time${isCont ? ' is-c' : ''}">${escapeHTML(item.time)}</span>
+                  <div class="msg-delete-col">
+                    <button class="btn-delete" title="Apagar fala" onclick="pedirConfirmacaoDelete(${index})">✖</button>
+                    <span class="msg-number">#${postNum}</span>
+                  </div>
+                </div>
+              </div>
+              <div class="msg-action">*${escapeHTML(item.acao)}*</div>
+              ${falaHtml}
+            </div>
+          `;
+        }
 
         chatContainer.appendChild(card);
       });
 
-      if (continueAlvoIndex === null && editandoIndex === null) {
+      if (irParaFinal) {
         chatContainer.scrollTop = chatContainer.scrollHeight;
+      } else {
+        chatContainer.scrollTop = scrollAtual;
       }
     }
 
@@ -2287,6 +3259,8 @@
 
       errorMsg.style.display = 'none';
 
+      let rolarParaFinal = false;
+
       if (emContinue) {
         let insertIdx = continueAlvoIndex + 1;
         while (insertIdx < sala.itens.length && (sala.itens[insertIdx].isContinue || sala.itens[insertIdx].time === 'C')) {
@@ -2297,10 +3271,11 @@
       } else {
         sala.itens.push({ nome, acao, falas, time, isContinue: false, visto: false });
         inputTime.value = '';
+        rolarParaFinal = true;
       }
 
       salvarLocal();
-      renderizarRoteiro();
+      renderizarRoteiro(rolarParaFinal);
 
       resetarCamposNome();
       inputAcao.value = '';
@@ -2310,8 +3285,14 @@
 
     function apagarItem(index) {
       const sala = getSalaAtual();
-      if (!sala) return;
-      sala.itens.splice(index, 1);
+      if (!sala || !sala.itens[index]) return;
+
+      const removido = sala.itens.splice(index, 1)[0];
+      ultimoDeletado = {
+        salaId: sala.id,
+        index: index,
+        item: removido
+      };
 
       if (continueAlvoIndex === index) {
         limparContinue();
@@ -2327,6 +3308,7 @@
 
       salvarLocal();
       renderizarRoteiro();
+      mostrarToastDesfazer();
     }
 
     // Inicia na tela de salas e prepara o campo de nome inicial
