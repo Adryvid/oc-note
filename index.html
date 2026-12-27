@@ -64,6 +64,7 @@
       border-bottom: 2px solid var(--border);
       gap: 10px;
       flex-shrink: 0;
+      z-index: 20;
     }
 
     .header-left {
@@ -131,7 +132,7 @@
       background-color: var(--border-input);
     }
 
-    /* Botões de ícone no cabeçalho (Hambúrguer, Olho, Lápis) */
+    /* Botões de ícone no cabeçalho (Hambúrguer, Imagem, Olho, Lápis) */
     .icon-btn {
       background-color: var(--border);
       color: var(--text-main);
@@ -169,7 +170,8 @@
     }
 
     /* Bolinha & Janelinha Vertical de Cor Secundária */
-    .theme-wrapper {
+    .theme-wrapper,
+    .bg-wrapper {
       position: relative;
       display: flex;
       align-items: center;
@@ -210,6 +212,53 @@
 
     .theme-picker.open {
       display: flex;
+    }
+
+    /* Menu rápido de plano de fundo */
+    .bg-menu {
+      display: none;
+      position: absolute;
+      top: calc(100% + 10px);
+      right: 0;
+      min-width: 165px;
+      background-color: var(--bg-panel);
+      border: 1px solid var(--accent);
+      border-radius: 10px;
+      padding: 6px;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.65);
+      z-index: 300;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .bg-menu.open {
+      display: flex;
+    }
+
+    .bg-menu-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-main);
+      font-size: 0.86rem;
+      font-weight: 600;
+      text-align: left;
+      padding: 9px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+      white-space: nowrap;
+    }
+
+    .bg-menu-btn:hover {
+      background-color: var(--border);
+    }
+
+    .bg-menu-btn.danger {
+      color: #f87171;
+    }
+
+    .bg-menu-btn.danger:hover {
+      background-color: rgba(239, 68, 68, 0.15);
     }
 
     .color-dot {
@@ -486,6 +535,7 @@
       border-bottom: 1px solid var(--border);
       padding: 10px 16px;
       flex-shrink: 0;
+      z-index: 10;
     }
 
     #cast-panel.hidden {
@@ -590,7 +640,31 @@
       color: #ef4444;
     }
 
+    /* Wrapper do chat que segura o plano de fundo de tela cheia */
+    #chat-wrapper {
+      position: relative;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      background-color: var(--bg-main);
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+    }
+
+    #chat-wrapper.has-bg::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: rgba(12, 12, 18, 0.58);
+      pointer-events: none;
+      z-index: 0;
+    }
+
     #chat-container {
+      position: relative;
+      z-index: 1;
       flex: 1;
       overflow-y: auto;
       padding: 16px;
@@ -604,7 +678,7 @@
 
     .empty-msg {
       text-align: center;
-      color: #6b7280;
+      color: #9ca3af;
       margin-top: 40px;
       font-style: italic;
       font-size: 0.92rem;
@@ -612,14 +686,14 @@
 
     .message-card {
       position: relative;
-      background-color: var(--bg-panel);
+      background-color: rgba(30, 30, 42, 0.94);
       border-left: 4px solid var(--accent);
       border-radius: 8px;
       padding: 12px 14px;
       display: flex;
       gap: 10px;
       align-items: flex-start;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
       animation: fadeIn 0.2s ease;
       transition: opacity 0.2s, border-color 0.2s, background-color 0.2s, box-shadow 0.2s;
     }
@@ -632,7 +706,7 @@
     .message-card.is-continuation {
       margin-left: 42px;
       margin-top: -4px;
-      background-color: #191924;
+      background-color: rgba(25, 25, 36, 0.94);
       border-left: 3px solid var(--accent);
     }
 
@@ -663,7 +737,7 @@
     .message-card.seen {
       opacity: 0.45;
       border-left-color: #4b5563;
-      background-color: #161620;
+      background-color: rgba(22, 22, 32, 0.9);
     }
 
     .message-card.seen .msg-speech,
@@ -831,6 +905,7 @@
       border-top: 2px solid var(--border);
       padding: 12px 16px;
       flex-shrink: 0;
+      z-index: 10;
     }
 
     #input-area.hidden {
@@ -1142,8 +1217,23 @@
         <input type="file" id="import-file" accept=".json" style="display: none;" onchange="importarBackup(event)" />
       </div>
 
-      <!-- Botões dentro da Sala de Roteiro (Olho = Modo Análise, Lápis = Editar Elenco) -->
+      <!-- Botões dentro da Sala de Roteiro (Imagem = Fundo, Olho = Modo Análise, Lápis = Editar Elenco) -->
       <div class="header-actions" id="script-actions" style="display: none;">
+        <div class="bg-wrapper" id="bg-wrapper">
+          <button type="button" id="btn-bg" class="icon-btn" title="Plano de fundo" onclick="aoClicarBotaoFundo(event)">
+            <svg viewBox="0 0 24 24">
+              <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+              <circle cx="8.5" cy="8.5" r="1.5"></circle>
+              <polyline points="21 15 16 10 5 21"></polyline>
+            </svg>
+          </button>
+          <div class="bg-menu" id="bg-menu">
+            <button type="button" class="bg-menu-btn" onclick="escolherImagemFundo()">Trocar imagem</button>
+            <button type="button" class="bg-menu-btn danger" onclick="removerFundo()">Remover fundo</button>
+          </div>
+          <input type="file" id="bg-file-input" accept="image/*" style="display: none;" onchange="aoSelecionarFundo(event)" />
+        </div>
+
         <button type="button" id="btn-analysis" class="icon-btn" title="Modo Análise" onclick="alternarModoAnalise()">
           <svg viewBox="0 0 24 24">
             <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"></path>
@@ -1198,7 +1288,9 @@
       </div>
     </div>
 
-    <main id="chat-container"></main>
+    <div id="chat-wrapper">
+      <main id="chat-container"></main>
+    </div>
 
     <section id="input-area">
       <form id="script-form">
@@ -1220,11 +1312,11 @@
         </div>
 
         <div class="full-row">
-          <textarea id="input-falas" placeholder="Falas" required></textarea>
+          <textarea id="input-falas" placeholder="Falas"></textarea>
           <button type="submit" id="btn-post">Postar</button>
         </div>
 
-        <span id="error-msg">Preencha Nome, Ação, Falas e Time (00:00) antes de postar!</span>
+        <span id="error-msg">Preencha Nome, Ação e Time (00:00) antes de postar!</span>
       </form>
     </section>
   </section>
@@ -1249,6 +1341,12 @@
     const btnEditCast = document.getElementById('btn-edit-cast');
     const btnAnalysis = document.getElementById('btn-analysis');
     const inputArea = document.getElementById('input-area');
+
+    const bgWrapper = document.getElementById('bg-wrapper');
+    const bgMenu = document.getElementById('bg-menu');
+    const btnBg = document.getElementById('btn-bg');
+    const bgFileInput = document.getElementById('bg-file-input');
+    const chatWrapper = document.getElementById('chat-wrapper');
 
     const form = document.getElementById('script-form');
     const chatContainer = document.getElementById('chat-container');
@@ -1283,6 +1381,103 @@
     function fecharDrawer() {
       sideDrawer.classList.remove('open');
       drawerBackdrop.classList.remove('open');
+    }
+
+    /* ================= PLANO DE FUNDO POR SALA ================= */
+    function aplicarFundoDaSala(sala) {
+      if (sala && sala.fundo) {
+        chatWrapper.style.backgroundImage = `url("${sala.fundo}")`;
+        chatWrapper.classList.add('has-bg');
+        btnBg.classList.add('active');
+      } else {
+        chatWrapper.style.backgroundImage = '';
+        chatWrapper.classList.remove('has-bg');
+        btnBg.classList.remove('active');
+      }
+    }
+
+    function aoClicarBotaoFundo(e) {
+      e.stopPropagation();
+      const sala = getSalaAtual();
+      if (!sala) return;
+
+      themePicker.classList.remove('open');
+
+      if (sala.fundo) {
+        bgMenu.classList.toggle('open');
+      } else {
+        escolherImagemFundo();
+      }
+    }
+
+    function escolherImagemFundo() {
+      bgMenu.classList.remove('open');
+      bgFileInput.value = '';
+      bgFileInput.click();
+    }
+
+    function removerFundo() {
+      const sala = getSalaAtual();
+      if (!sala) return;
+      bgMenu.classList.remove('open');
+      delete sala.fundo;
+      salvarLocal();
+      aplicarFundoDaSala(sala);
+    }
+
+    function comprimirImagem(file, callback) {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          const maxDim = 1280;
+          let width = img.width;
+          let height = img.height;
+
+          if (width > maxDim || height > maxDim) {
+            if (width >= height) {
+              height = Math.round((height * maxDim) / width);
+              width = maxDim;
+            } else {
+              width = Math.round((width * maxDim) / height);
+              height = maxDim;
+            }
+          }
+
+          const canvas = document.createElement('canvas');
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, width, height);
+
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.72);
+          callback(dataUrl);
+        };
+        img.onerror = () => {
+          alert('Não foi possível carregar essa imagem.');
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function aoSelecionarFundo(event) {
+      const file = event.target.files[0];
+      const sala = getSalaAtual();
+      if (!file || !sala) return;
+
+      comprimirImagem(file, (dataUrl) => {
+        const fundoAnterior = sala.fundo;
+        sala.fundo = dataUrl;
+        if (!salvarLocal()) {
+          sala.fundo = fundoAnterior;
+          alert('Espaço insuficiente no navegador para salvar essa imagem. Tente remover o fundo de outra sala.');
+          return;
+        }
+        aplicarFundoDaSala(sala);
+      });
+
+      event.target.value = '';
     }
 
     /* ================= TÍTULO EDITÁVEL DENTRO DA SALA ================= */
@@ -1627,12 +1822,16 @@
 
     themeToggleBtn.addEventListener('click', (e) => {
       e.stopPropagation();
+      bgMenu.classList.remove('open');
       themePicker.classList.toggle('open');
     });
 
     document.addEventListener('click', (e) => {
       if (themePicker.classList.contains('open') && !themeWrapper.contains(e.target)) {
         themePicker.classList.remove('open');
+      }
+      if (bgMenu.classList.contains('open') && !bgWrapper.contains(e.target)) {
+        bgMenu.classList.remove('open');
       }
     });
 
@@ -1681,8 +1880,10 @@
     function salvarLocal() {
       try {
         localStorage.setItem('roteiroGachaSalas', JSON.stringify(salas));
+        return true;
       } catch (e) {
         console.warn('Não foi possível salvar no navegador:', e);
+        return false;
       }
     }
 
@@ -1915,6 +2116,7 @@
       garantirElenco(sala);
 
       fecharDrawer();
+      bgMenu.classList.remove('open');
       modoAnalise = false;
       limparContinue();
       limparEdicao();
@@ -1932,6 +2134,7 @@
       roomTitleInput.style.display = 'block';
       roomTitleInput.value = sala.nome || '';
 
+      aplicarFundoDaSala(sala);
       aplicarVisibilidadeElenco(sala);
       renderizarElenco();
       renderizarRoteiro();
@@ -1948,10 +2151,12 @@
         salvarLocal();
       }
 
+      bgMenu.classList.remove('open');
       salaAtualId = null;
       modoAnalise = false;
       limparContinue();
       limparEdicao();
+      aplicarFundoDaSala(null);
       inputArea.classList.remove('hidden');
       btnAnalysis.classList.remove('active');
       btnAnalysis.title = 'Modo Análise';
@@ -2002,6 +2207,9 @@
 
         const nomeExibir = item.nome && item.nome.toLowerCase() !== 'nada' ? item.nome : '';
         const spanNome = nomeExibir ? `<span class="msg-name">${escapeHTML(nomeExibir)}</span>` : '<span></span>';
+        const falaHtml = item.falas && item.falas.trim() !== ''
+          ? `<div class="msg-speech">"${escapeHTML(item.falas)}"</div>`
+          : '';
         const cAtivo = continueAlvoIndex === index ? ' active' : '';
         const editAtivo = editandoIndex === index ? ' active' : '';
 
@@ -2020,7 +2228,7 @@
               </div>
             </div>
             <div class="msg-action">*${escapeHTML(item.acao)}*</div>
-            <div class="msg-speech">"${escapeHTML(item.falas)}"</div>
+            ${falaHtml}
           </div>
         `;
 
@@ -2050,7 +2258,7 @@
         const isCont = Boolean(alvo.isContinue) || alvo.time === 'C';
         const time = isCont ? 'C' : inputTime.value.trim();
 
-        if (nomesSelecionados.length === 0 || !acao || !falas || (!isCont && !/^\d{2}:\d{2}$/.test(time))) {
+        if (nomesSelecionados.length === 0 || !acao || (!isCont && !/^\d{2}:\d{2}$/.test(time))) {
           errorMsg.style.display = 'block';
           return;
         }
@@ -2072,7 +2280,7 @@
       const emContinue = continueAlvoIndex !== null && continueAlvoIndex >= 0 && continueAlvoIndex < sala.itens.length;
       const time = emContinue ? 'C' : inputTime.value.trim();
 
-      if (nomesSelecionados.length === 0 || !acao || !falas || (!emContinue && !/^\d{2}:\d{2}$/.test(time))) {
+      if (nomesSelecionados.length === 0 || !acao || (!emContinue && !/^\d{2}:\d{2}$/.test(time))) {
         errorMsg.style.display = 'block';
         return;
       }
