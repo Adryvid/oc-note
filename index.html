@@ -560,6 +560,38 @@
       color: var(--text-muted);
     }
 
+    .export-filename-wrap {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      animation: fadeIn 0.16s ease;
+    }
+
+    .export-filename-wrap.show {
+      display: flex;
+    }
+
+    .export-filename-label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .export-filename-input {
+      background-color: var(--bg-main);
+      border: 1px solid var(--border-input);
+      border-radius: 8px;
+      color: var(--text-main);
+      padding: 9px 11px;
+      font-size: 0.9rem;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    .export-filename-input:focus {
+      border-color: var(--accent);
+    }
+
     .confirm-actions {
       display: flex;
       gap: 10px;
@@ -2052,6 +2084,10 @@
         <button type="button" class="export-toggle-all" id="btn-export-toggle-all" onclick="alternarSelecionarTodasExportar()">Desmarcar todas</button>
       </div>
       <div class="export-list" id="export-list"></div>
+      <div class="export-filename-wrap" id="export-filename-wrap">
+        <label class="export-filename-label" for="export-filename-input">Nome do arquivo</label>
+        <input type="text" id="export-filename-input" class="export-filename-input" placeholder="backup-oc-note" />
+      </div>
       <div class="confirm-actions">
         <button type="button" class="confirm-btn cancel" onclick="fecharModalExportar()">Cancelar</button>
         <button type="button" class="confirm-btn primary" onclick="confirmarExportarBackup()">Exportar</button>
@@ -2190,6 +2226,8 @@
     const confirmUnfinishModal = document.getElementById('confirm-unfinish-modal');
     const exportModal = document.getElementById('export-modal');
     const exportList = document.getElementById('export-list');
+    const exportFilenameWrap = document.getElementById('export-filename-wrap');
+    const exportFilenameInput = document.getElementById('export-filename-input');
     const btnExportToggleAll = document.getElementById('btn-export-toggle-all');
     const undoToast = document.getElementById('undo-toast');
 
@@ -3192,10 +3230,21 @@
     }
 
     /* ================= BACKUP SELETIVO (.JSON) ================= */
-    function atualizarTextoBotaoToggleExport() {
+    function limparNomeArquivo(nome) {
+      return (nome || '')
+        .replace(/[\\/:*?"<>|]+/g, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function atualizarEstadoExportar() {
       const checks = Array.from(exportList.querySelectorAll('input[type="checkbox"]'));
-      const todasMarcadas = checks.length > 0 && checks.every(c => c.checked);
+      const qtdMarcadas = checks.filter(c => c.checked).length;
+      const todasMarcadas = checks.length > 0 && qtdMarcadas === checks.length;
       btnExportToggleAll.textContent = todasMarcadas ? 'Desmarcar todas' : 'Marcar todas';
+
+      // Mostra a barrinha de nome do arquivo somente se 2 ou mais salas estiverem marcadas
+      exportFilenameWrap.classList.toggle('show', qtdMarcadas > 1);
     }
 
     function abrirModalExportar() {
@@ -3205,6 +3254,7 @@
       }
 
       exportList.innerHTML = '';
+      exportFilenameInput.value = '';
 
       salas.forEach(sala => {
         const label = document.createElement('label');
@@ -3214,7 +3264,7 @@
         checkbox.type = 'checkbox';
         checkbox.value = sala.id;
         checkbox.checked = true;
-        checkbox.onchange = atualizarTextoBotaoToggleExport;
+        checkbox.onchange = atualizarEstadoExportar;
 
         const info = document.createElement('div');
         info.className = 'export-item-info';
@@ -3233,7 +3283,7 @@
         exportList.appendChild(label);
       });
 
-      atualizarTextoBotaoToggleExport();
+      atualizarEstadoExportar();
       exportModal.classList.add('open');
     }
 
@@ -3247,7 +3297,7 @@
       checks.forEach(c => {
         c.checked = !todasMarcadas;
       });
-      atualizarTextoBotaoToggleExport();
+      atualizarEstadoExportar();
     }
 
     function confirmarExportarBackup() {
@@ -3261,13 +3311,27 @@
       }
 
       const salasParaExportar = salas.filter(s => idsSelecionados.has(s.id));
+
+      let nomeBase = 'backup-oc-note';
+      if (salasParaExportar.length === 1) {
+        const nomeSala = salasParaExportar[0].nome && salasParaExportar[0].nome.trim() !== ''
+          ? salasParaExportar[0].nome
+          : 'Sem título';
+        nomeBase = limparNomeArquivo(nomeSala) || 'backup-oc-note';
+      } else {
+        const digitado = limparNomeArquivo(exportFilenameInput.value);
+        nomeBase = digitado || 'backup-oc-note';
+      }
+
+      const nomeArquivo = nomeBase.toLowerCase().endsWith('.json') ? nomeBase : `${nomeBase}.json`;
+
       const dados = JSON.stringify(salasParaExportar, null, 2);
       const blob = new Blob([dados], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
 
       const link = document.createElement('a');
       link.href = url;
-      link.download = 'backup-oc-note.json';
+      link.download = nomeArquivo;
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
