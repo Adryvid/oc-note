@@ -2,15 +2,19 @@
   "name": "OC Note",
   "short_name": "OC Note",
   "description": "Bloco de roteiro e falas para OCs",
+  "lang": "pt-BR",
   "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
+  "orientation": "portrait",
   "background_color": "#121218",
   "theme_color": "#1e1e2a",
   "icons": [
     {
       "src": "icone.png",
-      "sizes": "512x512",
+      "sizes": "2048x2048",
       "type": "image/png"
     }
-  ]
+  ],
+  "id": "io.github.adryvid.ocnote"
 }
