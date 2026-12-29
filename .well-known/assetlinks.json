@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "io.github.adryvid.twa",
+        "sha256_cert_fingerprints": ["26:A5:90:71:B4:D9:5A:FB:72:99:58:1E:77:E4:85:AC:67:E2:86:A2:A3:16:37:EF:0C:F8:35:30:DF:39:78:7F"]
+      }
+    }]
