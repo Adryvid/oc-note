@@ -1199,11 +1199,38 @@
       gap: 8px;
     }
 
+    .msg-name-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+      flex-wrap: wrap;
+    }
+
     .msg-name {
       font-weight: bold;
       font-size: 1rem;
       color: var(--accent);
       word-break: break-word;
+    }
+
+    .msg-mode-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent);
+      opacity: 0.85;
+      flex-shrink: 0;
+    }
+
+    .msg-mode-badge svg {
+      width: 15px;
+      height: 15px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
     }
 
     .msg-meta {
@@ -1277,6 +1304,15 @@
       white-space: pre-wrap;
     }
 
+    .msg-speech.is-thought {
+      font-style: italic;
+      color: var(--accent-soft);
+    }
+
+    body.light-mode .msg-speech.is-thought {
+      color: var(--accent-btn);
+    }
+
     /* Formulário Inferior Compacto */
     #input-area {
       background-color: var(--bg-panel);
@@ -1290,7 +1326,7 @@
       display: none;
     }
 
-    /* Barra de botões rápidos acima do painel de ações (Olho fechado & Boca) */
+    /* Barra de botões rápidos acima do painel de ações (Olho fechado, Boca & Fala/Pensamento) */
     .quick-actions-wrapper {
       position: relative;
       max-width: 900px;
@@ -1385,6 +1421,12 @@
       text-align: left;
       cursor: pointer;
       transition: background 0.15s, border-color 0.15s;
+    }
+
+    .quick-cast-option.builtin {
+      color: var(--accent);
+      font-weight: bold;
+      border-color: var(--accent);
     }
 
     .quick-cast-option:hover {
@@ -1851,7 +1893,7 @@
     </div>
 
     <section id="input-area">
-      <!-- Botões rápidos acima do painel de ações (Olho fechado e Boca) -->
+      <!-- Botões rápidos acima do painel de ações (Olho fechado, Boca & Fala/Pensamento) -->
       <div class="quick-actions-wrapper" id="quick-actions-wrapper">
         <button type="button" class="quick-action-btn" id="btn-quick-blink" title="Personagem Piscou" onclick="abrirMenuAcaoRapida('blink', event)">
           <svg viewBox="0 0 24 24">
@@ -1867,6 +1909,19 @@
             <path d="M4 12c2.5-2.5 5.2-3.5 8-3.5s5.5 1 8 3.5"></path>
             <path d="M4 12c2.5 2.8 5.2 4 8 4s5.5-1.2 8-4"></path>
             <ellipse cx="12" cy="12" rx="3.2" ry="1.4"></ellipse>
+          </svg>
+        </button>
+
+        <!-- Botão alternador: Balão de Fala / Nuvem de Pensamento -->
+        <button type="button" class="quick-action-btn" id="btn-speech-mode" title="Modo atual: Fala (clique para Pensamento)" onclick="alternarModoFala()">
+          <svg id="icon-speech-talk" viewBox="0 0 24 24">
+            <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
+          </svg>
+          <svg id="icon-speech-think" viewBox="0 0 24 24" style="display: none;">
+            <path d="M18 10h-1.26A6 6 0 1 0 6 12h12a3.5 3.5 0 0 0 0-7"></path>
+            <path d="M6.5 15h10.5a3 3 0 0 0 .5-5.96"></path>
+            <circle cx="8" cy="18.5" r="1.3"></circle>
+            <circle cx="5.2" cy="21" r="0.8"></circle>
           </svg>
         </button>
 
@@ -1935,6 +1990,10 @@
     const btnQuickBlink = document.getElementById('btn-quick-blink');
     const btnQuickMouth = document.getElementById('btn-quick-mouth');
 
+    const btnSpeechMode = document.getElementById('btn-speech-mode');
+    const iconSpeechTalk = document.getElementById('icon-speech-talk');
+    const iconSpeechThink = document.getElementById('icon-speech-think');
+
     const roomsGrid = document.getElementById('rooms-grid');
 
     const castPanel = document.getElementById('cast-panel');
@@ -1975,6 +2034,7 @@
     const OPCOES_FIXAS = ['All', 'Nada'];
     let nomesSelecionados = [];
     let modoAnalise = false;
+    let modoFala = 'fala'; // 'fala' | 'pensamento'
     let continueAlvoIndex = null;
     let editandoIndex = null;
     let acaoRapidaAtiva = null;
@@ -2008,6 +2068,24 @@
 
     const modoSalvo = localStorage.getItem('ocNoteThemeMode') || 'dark';
     aplicarModoClaroNoturno(modoSalvo);
+
+    /* ================= MODO FALA / PENSAMENTO ================= */
+    function aplicarModoFala(novoModo) {
+      modoFala = novoModo === 'pensamento' ? 'pensamento' : 'fala';
+      const pensando = modoFala === 'pensamento';
+
+      iconSpeechTalk.style.display = pensando ? 'none' : 'block';
+      iconSpeechThink.style.display = pensando ? 'block' : 'none';
+      btnSpeechMode.classList.toggle('active', pensando);
+      btnSpeechMode.title = pensando
+        ? 'Modo atual: Pensamento (clique para Fala)'
+        : 'Modo atual: Fala (clique para Pensamento)';
+      inputFalas.placeholder = pensando ? 'Pensamento' : 'Falas';
+    }
+
+    function alternarModoFala() {
+      aplicarModoFala(modoFala === 'fala' ? 'pensamento' : 'fala');
+    }
 
     /* ================= AÇÕES RÁPIDAS (OLHO FECHADO & BOCA) ================= */
     function fecharMenuAcaoRapida() {
@@ -2043,18 +2121,22 @@
 
       quickCastList.innerHTML = '';
 
-      if (elencoValido.length === 0) {
-        quickCastList.innerHTML = '<div class="quick-cast-empty">Adicione personagens no Elenco primeiro.</div>';
-      } else {
-        elencoValido.forEach(nome => {
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = 'quick-cast-option';
-          btn.textContent = nome;
-          btn.onclick = () => postarAcaoRapida(nome, tipo);
-          quickCastList.appendChild(btn);
-        });
-      }
+      // Opção fixa "All" sempre no topo
+      const btnAll = document.createElement('button');
+      btnAll.type = 'button';
+      btnAll.className = 'quick-cast-option builtin';
+      btnAll.textContent = 'All';
+      btnAll.onclick = () => postarAcaoRapida('All', tipo);
+      quickCastList.appendChild(btnAll);
+
+      elencoValido.forEach(nome => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'quick-cast-option';
+        btn.textContent = nome;
+        btn.onclick = () => postarAcaoRapida(nome, tipo);
+        quickCastList.appendChild(btn);
+      });
 
       quickCastPopover.classList.add('open');
     }
@@ -2063,9 +2145,10 @@
       const sala = getSalaAtual();
       if (!sala) return;
 
+      const ehAll = nome === 'All';
       const texto = tipo === 'blink'
-        ? `${nome} Piscou`
-        : `${nome} Abriu levemente a Boca`;
+        ? (ehAll ? 'All Piscaram' : `${nome} Piscou`)
+        : (ehAll ? 'All Abriram levemente a Boca' : `${nome} Abriu levemente a Boca`);
 
       const novoItem = {
         nome: nome,
@@ -2435,6 +2518,7 @@
 
       inputAcao.value = item.acao || '';
       inputFalas.value = item.falas || '';
+      aplicarModoFala(item.tipoFala === 'pensamento' ? 'pensamento' : 'fala');
 
       const isCont = Boolean(item.isContinue) || item.time === 'C';
       if (isCont) {
@@ -3146,6 +3230,7 @@
         const card = document.createElement('div');
         const isCont = Boolean(item.isContinue) || item.time === 'C';
         const isQuick = Boolean(item.isQuick);
+        const isThought = item.tipoFala === 'pensamento';
         const nextItem = sala.itens[index + 1];
         const hasNextCont = nextItem && (Boolean(nextItem.isContinue) || nextItem.time === 'C');
 
@@ -3172,10 +3257,26 @@
           `;
         } else {
           const nomeExibir = item.nome && item.nome.toLowerCase() !== 'nada' ? item.nome : '';
-          const spanNome = nomeExibir ? `<span class="msg-name">${escapeHTML(nomeExibir)}</span>` : '<span></span>';
-          const falaHtml = item.falas && item.falas.trim() !== ''
-            ? `<div class="msg-speech">"${escapeHTML(item.falas)}"</div>`
+          const spanNome = nomeExibir ? `<span class="msg-name">${escapeHTML(nomeExibir)}</span>` : '';
+          const temFala = item.falas && item.falas.trim() !== '';
+
+          const badgePensamento = (temFala && isThought)
+            ? `<span class="msg-mode-badge" title="Pensamento">
+                <svg viewBox="0 0 24 24">
+                  <path d="M18 10h-1.26A6 6 0 1 0 6 12h12a3.5 3.5 0 0 0 0-7"></path>
+                  <path d="M6.5 15h10.5a3 3 0 0 0 .5-5.96"></path>
+                  <circle cx="8" cy="18.5" r="1.3"></circle>
+                  <circle cx="5.2" cy="21" r="0.8"></circle>
+                </svg>
+              </span>`
             : '';
+
+          const falaHtml = temFala
+            ? (isThought
+                ? `<div class="msg-speech is-thought">(${escapeHTML(item.falas)})</div>`
+                : `<div class="msg-speech">"${escapeHTML(item.falas)}"</div>`)
+            : '';
+
           const cAtivo = continueAlvoIndex === index ? ' active' : '';
           const editAtivo = editandoIndex === index ? ' active' : '';
 
@@ -3187,7 +3288,10 @@
             </div>
             <div class="msg-body">
               <div class="msg-header">
-                ${spanNome}
+                <div class="msg-name-wrap">
+                  ${spanNome}
+                  ${badgePensamento}
+                </div>
                 <div class="msg-meta">
                   <span class="msg-time${isCont ? ' is-c' : ''}">${escapeHTML(item.time)}</span>
                   <div class="msg-delete-col">
@@ -3224,6 +3328,7 @@
       const nome = formatarListaNomes(nomesSelecionados);
       const acao = inputAcao.value.trim();
       const falas = inputFalas.value.trim();
+      const tipoFala = falas ? modoFala : 'fala';
 
       if (editandoIndex !== null && editandoIndex >= 0 && editandoIndex < sala.itens.length) {
         const alvo = sala.itens[editandoIndex];
@@ -3239,6 +3344,7 @@
         alvo.nome = nome;
         alvo.acao = acao;
         alvo.falas = falas;
+        alvo.tipoFala = tipoFala;
         alvo.time = time;
         alvo.isContinue = isCont;
 
@@ -3266,10 +3372,10 @@
         while (insertIdx < sala.itens.length && (sala.itens[insertIdx].isContinue || sala.itens[insertIdx].time === 'C')) {
           insertIdx++;
         }
-        sala.itens.splice(insertIdx, 0, { nome, acao, falas, time: 'C', isContinue: true, visto: false });
+        sala.itens.splice(insertIdx, 0, { nome, acao, falas, tipoFala, time: 'C', isContinue: true, visto: false });
         limparContinue();
       } else {
-        sala.itens.push({ nome, acao, falas, time, isContinue: false, visto: false });
+        sala.itens.push({ nome, acao, falas, tipoFala, time, isContinue: false, visto: false });
         inputTime.value = '';
         rolarParaFinal = true;
       }
