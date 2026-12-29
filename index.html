@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>OC Note</title>
   <link rel="manifest" href="manifest.json" />
-  <link rel="icon" type="image/png" href="icone.png" />
+  <link rel="icon" type="image/png" href="icon.png" />
   <meta name="theme-color" content="#1e1e2a" />
   <style>
     :root {
@@ -165,7 +165,7 @@
       background-color: var(--border-input);
     }
 
-    /* Botões de ícone no cabeçalho (Sol/Lua, Hambúrguer, Lupa, Imagem, Olho, Lápis) */
+    /* Botões de ícone no cabeçalho (Sol/Lua, Hambúrguer, Lupa, Imagem, Olho, Certinho, Lápis) */
     .icon-btn {
       background-color: var(--border);
       color: var(--text-main);
@@ -190,6 +190,16 @@
       background-color: var(--accent-btn);
       border-color: var(--accent);
       color: #ffffff;
+    }
+
+    .icon-btn.finished-active {
+      background-color: #059669;
+      border-color: #34d399;
+      color: #ffffff;
+    }
+
+    .icon-btn.finished-active:hover {
+      background-color: #047857;
     }
 
     .icon-btn svg {
@@ -410,7 +420,7 @@
       gap: 6px;
     }
 
-    /* ================= MODAIS (CONFIRMAÇÃO DE DELETE & EXPORTAÇÃO) ================= */
+    /* ================= MODAIS (CONFIRMAÇÃO & EXPORTAÇÃO) ================= */
     .confirm-backdrop {
       position: fixed;
       inset: 0;
@@ -765,8 +775,9 @@
 
     .rooms-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
       gap: 12px;
+      align-items: start;
     }
 
     .room-card {
@@ -777,16 +788,23 @@
       padding: 15px;
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
       gap: 10px;
       cursor: pointer;
       box-shadow: var(--shadow-card);
       transition: transform 0.15s, border-color 0.2s;
     }
 
+    .room-card.is-finished {
+      border-left-color: #10b981;
+    }
+
     .room-card:hover {
       transform: translateY(-2px);
       border-color: var(--accent);
+    }
+
+    .room-card.is-finished:hover {
+      border-color: #10b981;
     }
 
     .room-title {
@@ -800,8 +818,84 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
       font-size: 0.82rem;
       color: var(--text-muted);
+    }
+
+    .room-meta-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+
+    .room-finished-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background-color: rgba(16, 185, 129, 0.14);
+      color: #10b981;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+
+    .room-finished-badge svg {
+      width: 12px;
+      height: 12px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .room-footer-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .room-expand-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s, color 0.15s, transform 0.2s;
+      padding: 0;
+    }
+
+    .room-expand-btn:hover {
+      background-color: var(--border);
+      color: var(--accent);
+    }
+
+    .room-expand-btn svg {
+      width: 16px;
+      height: 16px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2.4;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      transition: transform 0.22s ease;
+    }
+
+    .room-card.expanded .room-expand-btn svg {
+      transform: rotate(180deg);
     }
 
     .room-delete {
@@ -817,6 +911,114 @@
     .room-delete:hover {
       color: #ef4444;
       background-color: rgba(239, 68, 68, 0.12);
+    }
+
+    /* Gaveta expansível da Thumbnail 16:9 no cartão da sala */
+    .room-thumb-panel {
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border-input);
+      animation: fadeIn 0.18s ease;
+    }
+
+    .room-card.expanded .room-thumb-panel,
+    .room-card.has-thumb .room-thumb-panel {
+      display: flex;
+    }
+
+    .room-card.has-thumb:not(.expanded) .room-thumb-panel {
+      padding-top: 2px;
+      border-top: none;
+    }
+
+    .room-thumb-slot {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background-color: var(--bg-main);
+      border: 1.5px dashed var(--border-input);
+      border-radius: 8px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      position: relative;
+      transition: border-color 0.15s;
+    }
+
+    .room-card.has-thumb .room-thumb-slot {
+      border: 1px solid var(--border);
+    }
+
+    .room-thumb-slot:hover {
+      border-color: var(--accent);
+    }
+
+    .room-thumb-slot img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .room-thumb-placeholder {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      color: var(--text-muted);
+      font-size: 0.82rem;
+      font-weight: 600;
+      text-align: center;
+      padding: 10px;
+    }
+
+    .room-thumb-placeholder svg {
+      width: 26px;
+      height: 26px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      opacity: 0.8;
+    }
+
+    /* Botões de trocar/remover só aparecem quando a seta está expandida */
+    .room-thumb-actions {
+      display: none;
+      gap: 6px;
+    }
+
+    .room-card.expanded .room-thumb-actions {
+      display: flex;
+    }
+
+    .room-thumb-btn {
+      flex: 1;
+      background-color: var(--border);
+      color: var(--text-main);
+      border: none;
+      border-radius: 6px;
+      padding: 7px 10px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .room-thumb-btn:hover {
+      background-color: var(--border-input);
+    }
+
+    .room-thumb-btn.danger {
+      color: #ef4444;
+    }
+
+    .room-thumb-btn.danger:hover {
+      background-color: rgba(239, 68, 68, 0.15);
     }
 
     /* Botão + circular flutuante no canto inferior direito */
@@ -1435,14 +1637,6 @@
       color: #ffffff;
     }
 
-    .quick-cast-empty {
-      font-size: 0.8rem;
-      color: var(--text-muted);
-      padding: 8px 6px;
-      text-align: center;
-      font-style: italic;
-    }
-
     #script-form {
       max-width: 900px;
       margin: 0 auto;
@@ -1769,7 +1963,7 @@
         <input type="file" id="import-file" accept=".json" style="display: none;" onchange="importarBackup(event)" />
       </div>
 
-      <!-- Botões dentro da Sala de Roteiro (Lupa, Imagem, Olho, Lápis) -->
+      <!-- Botões dentro da Sala de Roteiro (Lupa, Imagem, Olho, Certinho, Lápis) -->
       <div class="header-actions" id="script-actions" style="display: none;">
         <div class="search-wrapper" id="search-wrapper">
           <button type="button" id="btn-search" class="icon-btn" title="Buscar número do post" onclick="aoClicarBotaoBusca(event)">
@@ -1808,6 +2002,13 @@
             <circle cx="12" cy="12" r="3"></circle>
           </svg>
         </button>
+
+        <button type="button" id="btn-finish-room" class="icon-btn" title="Marcar sala como finalizada" onclick="aoClicarFinalizarSala()">
+          <svg viewBox="0 0 24 24">
+            <polyline points="20 6 9 17 4 12"></polyline>
+          </svg>
+        </button>
+
         <button type="button" id="btn-edit-cast" class="icon-btn" title="Editar Elenco" style="display: none;" onclick="abrirElenco()">
           <svg viewBox="0 0 24 24">
             <path d="M12 20h9"></path>
@@ -1818,13 +2019,27 @@
     </div>
   </header>
 
+  <!-- Input invisível para upload da Thumbnail 16:9 no Menu -->
+  <input type="file" id="thumb-file-input" accept="image/*" style="display: none;" onchange="aoSelecionarThumb(event)" />
+
   <!-- MODAL DE CONFIRMAÇÃO PARA DELETAR POST -->
-  <div class="confirm-backdrop" id="confirm-delete-modal" onclick="fecharConfirmacaoDelete(event)">
+  <div class="confirm-backdrop" id="confirm-delete-modal" onclick="fecharConfirmacaoDelete()">
     <div class="confirm-box" onclick="event.stopPropagation()">
       <p class="confirm-text">Deseja realmente deletar este post?</p>
       <div class="confirm-actions">
         <button type="button" class="confirm-btn cancel" onclick="fecharConfirmacaoDelete()">Cancelar</button>
         <button type="button" class="confirm-btn danger" onclick="confirmarDeletePost()">Deletar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL DE CONFIRMAÇÃO PARA REABRIR SALA FINALIZADA -->
+  <div class="confirm-backdrop" id="confirm-unfinish-modal" onclick="fecharConfirmacaoReabrir()">
+    <div class="confirm-box" onclick="event.stopPropagation()">
+      <p class="confirm-text">Tem certeza que deseja reabrir esta sala e sair do modo Finalizado?</p>
+      <div class="confirm-actions">
+        <button type="button" class="confirm-btn cancel" onclick="fecharConfirmacaoReabrir()">Cancelar</button>
+        <button type="button" class="confirm-btn primary" onclick="confirmarReabrirSala()">Sim, reabrir</button>
       </div>
     </div>
   </div>
@@ -1972,10 +2187,13 @@
     const sideDrawer = document.getElementById('side-drawer');
 
     const confirmDeleteModal = document.getElementById('confirm-delete-modal');
+    const confirmUnfinishModal = document.getElementById('confirm-unfinish-modal');
     const exportModal = document.getElementById('export-modal');
     const exportList = document.getElementById('export-list');
     const btnExportToggleAll = document.getElementById('btn-export-toggle-all');
     const undoToast = document.getElementById('undo-toast');
+
+    const thumbFileInput = document.getElementById('thumb-file-input');
 
     const searchWrapper = document.getElementById('search-wrapper');
     const searchPopover = document.getElementById('search-popover');
@@ -2001,6 +2219,7 @@
     const castTitle = document.getElementById('cast-title');
     const btnEditCast = document.getElementById('btn-edit-cast');
     const btnAnalysis = document.getElementById('btn-analysis');
+    const btnFinishRoom = document.getElementById('btn-finish-room');
     const inputArea = document.getElementById('input-area');
 
     const bgWrapper = document.getElementById('bg-wrapper');
@@ -2044,6 +2263,9 @@
     let undoTimer = null;
     let highlightTimer = null;
 
+    let salasExpandidas = new Set();
+    let thumbAlvoSalaId = null;
+
     /* ================= MODO CLARO / NOTURNO (SOL & LUA) ================= */
     function aplicarModoClaroNoturno(modo) {
       const claro = modo === 'light';
@@ -2068,6 +2290,118 @@
 
     const modoSalvo = localStorage.getItem('ocNoteThemeMode') || 'dark';
     aplicarModoClaroNoturno(modoSalvo);
+
+    /* ================= ESTADO FINALIZADO DA SALA ================= */
+    function aplicarEstadoFinalizado(sala) {
+      const finalizada = Boolean(sala && sala.finalizada);
+
+      btnFinishRoom.classList.toggle('finished-active', finalizada);
+      btnFinishRoom.title = finalizada
+        ? 'Sala finalizada (clique para reabrir)'
+        : 'Marcar sala como finalizada';
+
+      if (finalizada) {
+        modoAnalise = true;
+        inputArea.classList.add('hidden');
+        castPanel.classList.add('hidden');
+        btnEditCast.style.display = 'none';
+        btnAnalysis.style.display = 'none';
+        btnAnalysis.classList.remove('active');
+        fecharMenuAcaoRapida();
+        limparContinue();
+        limparEdicao();
+      } else {
+        btnAnalysis.style.display = 'inline-flex';
+        if (modoAnalise) {
+          inputArea.classList.add('hidden');
+          castPanel.classList.add('hidden');
+          btnEditCast.style.display = 'none';
+          btnAnalysis.classList.add('active');
+          btnAnalysis.title = 'Sair da Análise';
+        } else {
+          inputArea.classList.remove('hidden');
+          btnAnalysis.classList.remove('active');
+          btnAnalysis.title = 'Modo Análise';
+          if (sala) aplicarVisibilidadeElenco(sala);
+        }
+      }
+    }
+
+    function aoClicarFinalizarSala() {
+      const sala = getSalaAtual();
+      if (!sala) return;
+
+      if (sala.finalizada) {
+        confirmUnfinishModal.classList.add('open');
+      } else {
+        sala.finalizada = true;
+        salvarLocal();
+        aplicarEstadoFinalizado(sala);
+        renderizarRoteiro();
+      }
+    }
+
+    function fecharConfirmacaoReabrir() {
+      confirmUnfinishModal.classList.remove('open');
+    }
+
+    function confirmarReabrirSala() {
+      const sala = getSalaAtual();
+      fecharConfirmacaoReabrir();
+      if (!sala) return;
+      sala.finalizada = false;
+      modoAnalise = false;
+      salvarLocal();
+      aplicarEstadoFinalizado(sala);
+      renderizarRoteiro();
+    }
+
+    /* ================= THUMBNAIL 16:9 POR SALA NO MENU ================= */
+    function alternarExpansaoSala(id, e) {
+      e.stopPropagation();
+      if (salasExpandidas.has(id)) {
+        salasExpandidas.delete(id);
+      } else {
+        salasExpandidas.add(id);
+      }
+      renderizarSalas();
+    }
+
+    function escolherThumb(id, e) {
+      e.stopPropagation();
+      thumbAlvoSalaId = id;
+      thumbFileInput.value = '';
+      thumbFileInput.click();
+    }
+
+    function removerThumb(id, e) {
+      e.stopPropagation();
+      const sala = salas.find(s => s.id === id);
+      if (!sala) return;
+      delete sala.thumb;
+      salvarLocal();
+      renderizarSalas();
+    }
+
+    function aoSelecionarThumb(event) {
+      const file = event.target.files[0];
+      const sala = salas.find(s => s.id === thumbAlvoSalaId);
+      if (!file || !sala) return;
+
+      comprimirImagem(file, (dataUrl) => {
+        const anterior = sala.thumb;
+        sala.thumb = dataUrl;
+        if (!salvarLocal()) {
+          sala.thumb = anterior;
+          alert('Espaço insuficiente no navegador para salvar essa thumbnail. Tente remover imagens de outras salas.');
+          return;
+        }
+        salasExpandidas.delete(sala.id);
+        renderizarSalas();
+      }, 960, 0.72);
+
+      event.target.value = '';
+    }
 
     /* ================= MODO FALA / PENSAMENTO ================= */
     function aplicarModoFala(novoModo) {
@@ -2365,12 +2699,11 @@
       aplicarFundoDaSala(sala);
     }
 
-    function comprimirImagem(file, callback) {
+    function comprimirImagem(file, callback, maxDim = 1280, quality = 0.72) {
       const reader = new FileReader();
       reader.onload = (e) => {
         const img = new Image();
         img.onload = () => {
-          const maxDim = 1280;
           let width = img.width;
           let height = img.height;
 
@@ -2390,7 +2723,7 @@
           const ctx = canvas.getContext('2d');
           ctx.drawImage(img, 0, 0, width, height);
 
-          const dataUrl = canvas.toDataURL('image/jpeg', 0.72);
+          const dataUrl = canvas.toDataURL('image/jpeg', quality);
           callback(dataUrl);
         };
         img.onerror = () => {
@@ -2461,6 +2794,8 @@
     }
 
     function ativarContinue(index) {
+      const sala = getSalaAtual();
+      if (sala && sala.finalizada) return;
       if (editandoIndex !== null) {
         limparEdicao();
       }
@@ -2489,7 +2824,7 @@
 
     function editarItem(index) {
       const sala = getSalaAtual();
-      if (!sala || !sala.itens[index]) return;
+      if (!sala || !sala.itens[index] || sala.finalizada) return;
 
       if (editandoIndex === index) {
         limparEdicao();
@@ -2664,8 +2999,9 @@
 
     /* ================= MODO DE ANÁLISE (OLHO) ================= */
     function alternarModoAnalise() {
-      modoAnalise = !modoAnalise;
       const sala = getSalaAtual();
+      if (sala && sala.finalizada) return;
+      modoAnalise = !modoAnalise;
       fecharMenuAcaoRapida();
 
       if (modoAnalise) {
@@ -2807,7 +3143,8 @@
         nome: 'Roteiro Anterior',
         itens: antigo,
         personagens: [{ nome: '' }, { nome: '' }, { nome: '' }, { nome: '' }, { nome: '' }],
-        elencoPronto: false
+        elencoPronto: false,
+        finalizada: false
       });
       localStorage.setItem('roteiroGachaSalas', JSON.stringify(salas));
     }
@@ -2824,6 +3161,9 @@
       }
       if (typeof sala.elencoPronto !== 'boolean') {
         sala.elencoPronto = false;
+      }
+      if (typeof sala.finalizada !== 'boolean') {
+        sala.finalizada = false;
       }
     }
 
@@ -3065,7 +3405,7 @@
 
     function abrirElenco() {
       const sala = getSalaAtual();
-      if (!sala) return;
+      if (!sala || sala.finalizada) return;
       sala.elencoPronto = false;
       salvarLocal();
       aplicarVisibilidadeElenco(sala);
@@ -3083,19 +3423,74 @@
 
       salas.forEach(sala => {
         garantirElenco(sala);
+        const expandida = salasExpandidas.has(sala.id);
+        const finalizada = Boolean(sala.finalizada);
+        const temThumb = Boolean(sala.thumb);
+
         const card = document.createElement('div');
-        card.className = 'room-card';
+        card.className = 'room-card'
+          + (expandida ? ' expanded' : '')
+          + (finalizada ? ' is-finished' : '')
+          + (temThumb ? ' has-thumb' : '');
         card.onclick = () => abrirSala(sala.id);
 
         const qtd = sala.itens.length;
         const textoQtd = qtd === 1 ? '1 cena' : `${qtd} cenas`;
         const tituloExibir = sala.nome && sala.nome.trim() !== '' ? sala.nome : 'Sem título';
 
+        const seloFinalizado = finalizada
+          ? `<span class="room-finished-badge">
+              <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              Finalizado
+            </span>`
+          : '';
+
+        const thumbContent = temThumb
+          ? `<img src="${sala.thumb}" alt="Thumbnail de ${escapeHTML(tituloExibir)}" />`
+          : `<div class="room-thumb-placeholder">
+              <svg viewBox="0 0 24 24">
+                <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                <polyline points="21 15 16 10 5 21"></polyline>
+              </svg>
+              <span>Adicionar Thumb (16:9)</span>
+            </div>`;
+
+        const thumbActions = temThumb
+          ? `<div class="room-thumb-actions" onclick="event.stopPropagation()">
+              <button type="button" class="room-thumb-btn" onclick="escolherThumb('${sala.id}', event)">Trocar imagem</button>
+              <button type="button" class="room-thumb-btn danger" onclick="removerThumb('${sala.id}', event)">Remover</button>
+            </div>`
+          : '';
+
+        const expandTitle = temThumb
+          ? (expandida ? 'Esconder opções da thumb' : 'Mostrar opções da thumb')
+          : (expandida ? 'Recolher thumb' : 'Abrir área da thumb (16:9)');
+
+        // Se já tem thumb e a seta está fechada, clicar na thumb abre a sala normalmente
+        const slotClick = temThumb
+          ? ''
+          : `onclick="event.stopPropagation(); escolherThumb('${sala.id}', event)"`;
+
         card.innerHTML = `
           <div class="room-title">${escapeHTML(tituloExibir)}</div>
           <div class="room-footer">
-            <span>${textoQtd}</span>
-            <button class="room-delete" title="Apagar sala" onclick="event.stopPropagation(); apagarSala('${sala.id}')">Apagar</button>
+            <div class="room-meta-left">
+              <span>${textoQtd}</span>
+              ${seloFinalizado}
+            </div>
+            <div class="room-footer-actions">
+              <button type="button" class="room-expand-btn" title="${expandTitle}" onclick="alternarExpansaoSala('${sala.id}', event)">
+                <svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"></polyline></svg>
+              </button>
+              <button class="room-delete" title="Apagar sala" onclick="event.stopPropagation(); apagarSala('${sala.id}')">Apagar</button>
+            </div>
+          </div>
+          <div class="room-thumb-panel">
+            <div class="room-thumb-slot" ${slotClick}>
+              ${thumbContent}
+            </div>
+            ${thumbActions}
           </div>
         `;
 
@@ -3110,7 +3505,8 @@
         nome: '',
         itens: [],
         personagens: [{ nome: '' }, { nome: '' }, { nome: '' }, { nome: '' }, { nome: '' }],
-        elencoPronto: false
+        elencoPronto: false,
+        finalizada: false
       };
 
       salas.unshift(novaSala);
@@ -3124,6 +3520,7 @@
       const nomeExibir = sala.nome && sala.nome.trim() !== '' ? sala.nome : 'Sem título';
       if (confirm(`Tem certeza que deseja apagar a sala "${nomeExibir}" e todas as falas dela?`)) {
         salas = salas.filter(s => s.id !== id);
+        salasExpandidas.delete(id);
         salvarLocal();
         renderizarSalas();
       }
@@ -3139,16 +3536,14 @@
       fecharBusca();
       fecharMenuAcaoRapida();
       fecharConfirmacaoDelete();
+      fecharConfirmacaoReabrir();
       fecharModalExportar();
       ocultarToastDesfazer();
       themePicker.classList.remove('open');
       bgMenu.classList.remove('open');
-      modoAnalise = false;
+      modoAnalise = Boolean(sala.finalizada);
       limparContinue();
       limparEdicao();
-      inputArea.classList.remove('hidden');
-      btnAnalysis.classList.remove('active');
-      btnAnalysis.title = 'Modo Análise';
 
       roomsView.style.display = 'none';
       scriptView.style.display = 'flex';
@@ -3161,11 +3556,11 @@
       roomTitleInput.value = sala.nome || '';
 
       aplicarFundoDaSala(sala);
-      aplicarVisibilidadeElenco(sala);
       renderizarElenco();
+      aplicarEstadoFinalizado(sala);
       renderizarRoteiro(true);
 
-      if (focarTitulo) {
+      if (focarTitulo && !sala.finalizada) {
         roomTitleInput.focus();
       }
     }
@@ -3180,6 +3575,7 @@
       fecharBusca();
       fecharMenuAcaoRapida();
       fecharConfirmacaoDelete();
+      fecharConfirmacaoReabrir();
       fecharModalExportar();
       ocultarToastDesfazer();
       bgMenu.classList.remove('open');
@@ -3189,8 +3585,10 @@
       limparEdicao();
       aplicarFundoDaSala(null);
       inputArea.classList.remove('hidden');
+      btnAnalysis.style.display = 'inline-flex';
       btnAnalysis.classList.remove('active');
       btnAnalysis.title = 'Modo Análise';
+      btnFinishRoom.classList.remove('finished-active');
 
       scriptView.style.display = 'none';
       roomsView.style.display = 'block';
@@ -3319,7 +3717,7 @@
     form.addEventListener('submit', function(e) {
       e.preventDefault();
       const sala = getSalaAtual();
-      if (!sala) return;
+      if (!sala || sala.finalizada) return;
 
       if (inputNome.value.trim() !== '') {
         adicionarChipNome(inputNome.value);
