@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>OC Note</title>
   <link rel="manifest" href="manifest.json" />
-  <link rel="icon" type="image/png" href="icone.png" />
+  <link rel="icon" type="image/png" href="icon.png" />
   <meta name="theme-color" content="#1e1e2a" />
   <style>
     :root {
@@ -116,7 +116,6 @@
       text-overflow: ellipsis;
     }
 
-    /* Campo editável do nome da sala dentro da própria sala */
     #room-title-input {
       background: transparent;
       border: 1px solid transparent;
@@ -165,7 +164,7 @@
       background-color: var(--border-input);
     }
 
-    /* Botões de ícone no cabeçalho (Sol/Lua, Hambúrguer, Lupa, Imagem, Olho, Certinho, Lápis) */
+    /* Botões de ícone no cabeçalho */
     .icon-btn {
       background-color: var(--border);
       color: var(--text-main);
@@ -210,6 +209,47 @@
       stroke-width: 2;
       stroke-linecap: round;
       stroke-linejoin: round;
+    }
+
+    @keyframes spinIcon {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .icon-btn.translating {
+      opacity: 0.7;
+      cursor: wait;
+    }
+
+    .icon-btn.translating svg {
+      animation: spinIcon 1s linear infinite;
+    }
+
+    /* Botão 3 linhas horizontais e janelinha vertical de ações da sala */
+    .room-tools-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .room-tools-popover {
+      display: none;
+      position: absolute;
+      top: calc(100% + 10px);
+      right: 0;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      background-color: var(--bg-panel);
+      border: 1px solid var(--accent);
+      border-radius: 12px;
+      padding: 10px 8px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.4);
+      z-index: 320;
+    }
+
+    .room-tools-popover.open {
+      display: flex;
     }
 
     /* Bolinha & Janelinha Vertical de Cor Secundária */
@@ -259,18 +299,18 @@
       display: flex;
     }
 
-    /* Menu rápido de pesquisa por número do post */
+    /* Submenus laterais da janelinha (Lupa e Fundo) */
     .search-popover {
       display: none;
       position: absolute;
-      top: calc(100% + 10px);
-      right: 0;
+      top: 0;
+      right: calc(100% + 10px);
       background-color: var(--bg-panel);
       border: 1px solid var(--accent);
       border-radius: 10px;
       padding: 8px;
       box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35);
-      z-index: 300;
+      z-index: 340;
       flex-direction: column;
       gap: 6px;
       min-width: 175px;
@@ -326,19 +366,18 @@
       display: none;
     }
 
-    /* Menu rápido de plano de fundo */
     .bg-menu {
       display: none;
       position: absolute;
-      top: calc(100% + 10px);
-      right: 0;
+      top: 0;
+      right: calc(100% + 10px);
       min-width: 165px;
       background-color: var(--bg-panel);
       border: 1px solid var(--accent);
       border-radius: 10px;
       padding: 6px;
       box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35);
-      z-index: 300;
+      z-index: 340;
       flex-direction: column;
       gap: 4px;
     }
@@ -635,18 +674,19 @@
       background-color: #047857;
     }
 
-    /* ================= TOAST DISCRETO DE DESFAZER (CANTO SUPERIOR DIREITO) ================= */
-    #undo-toast {
+    /* ================= TOAST DISCRETO DE DESFAZER & AVISO DE TRADUÇÃO ================= */
+    #undo-toast,
+    #translate-toast {
       position: fixed;
       top: 66px;
       right: 14px;
       background-color: var(--bg-toast);
       border: 1px solid var(--accent);
       border-radius: 10px;
-      padding: 9px 12px;
+      padding: 9px 14px;
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
       z-index: 550;
       opacity: 0;
@@ -654,13 +694,26 @@
       pointer-events: none;
       transition: opacity 0.2s ease, transform 0.2s ease;
       font-size: 0.85rem;
+      font-weight: 600;
       color: var(--text-main);
     }
 
-    #undo-toast.show {
+    #undo-toast.show,
+    #translate-toast.show {
       opacity: 1;
       transform: translateY(0);
       pointer-events: auto;
+    }
+
+    #translate-toast svg {
+      width: 16px;
+      height: 16px;
+      stroke: #10b981;
+      fill: none;
+      stroke-width: 2.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex-shrink: 0;
     }
 
     #btn-undo-delete {
@@ -701,8 +754,8 @@
       top: 0;
       right: 0;
       bottom: 0;
-      width: 250px;
-      max-width: 80vw;
+      width: 260px;
+      max-width: 82vw;
       background-color: var(--bg-panel);
       border-left: 2px solid var(--border);
       box-shadow: -8px 0 28px rgba(0, 0, 0, 0.4);
@@ -782,6 +835,75 @@
 
     .drawer-btn.primary:hover {
       background-color: #047857;
+    }
+
+    .drawer-translator-box {
+      margin-top: 6px;
+      padding: 12px;
+      background-color: var(--bg-main);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .drawer-translator-title {
+      font-size: 0.84rem;
+      font-weight: bold;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .status-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .status-dot.on {
+      background: #22c55e;
+    }
+
+    .drawer-translator-input {
+      width: 100%;
+      background-color: var(--bg-panel);
+      border: 1px solid var(--border-input);
+      color: var(--text-main);
+      border-radius: 6px;
+      padding: 8px 10px;
+      font-size: 0.82rem;
+      outline: none;
+    }
+
+    .drawer-translator-input:focus {
+      border-color: var(--accent);
+    }
+
+    .drawer-translator-save {
+      background-color: var(--accent-btn);
+      color: #ffffff;
+      border: none;
+      border-radius: 6px;
+      padding: 8px 10px;
+      font-size: 0.82rem;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .drawer-translator-save:hover {
+      background-color: var(--accent-btn-hover);
+    }
+
+    .drawer-translator-hint {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      line-height: 1.35;
     }
 
     .drawer-footer {
@@ -945,7 +1067,6 @@
       background-color: rgba(239, 68, 68, 0.12);
     }
 
-    /* Gaveta expansível da Thumbnail 16:9 no cartão da sala */
     .room-thumb-panel {
       display: none;
       flex-direction: column;
@@ -1018,7 +1139,6 @@
       opacity: 0.8;
     }
 
-    /* Botões de trocar/remover só aparecem quando a seta está expandida */
     .room-thumb-actions {
       display: none;
       gap: 6px;
@@ -1053,7 +1173,6 @@
       background-color: rgba(239, 68, 68, 0.15);
     }
 
-    /* Botão + circular flutuante no canto inferior direito */
     .fab-add {
       position: fixed;
       right: 22px;
@@ -1094,7 +1213,6 @@
       overflow: hidden;
     }
 
-    /* Barra de Elenco (OCs) no topo da sala */
     #cast-panel {
       background-color: var(--bg-sub);
       border-bottom: 1px solid var(--border);
@@ -1205,7 +1323,6 @@
       color: #ef4444;
     }
 
-    /* Wrapper do chat que segura o plano de fundo de tela cheia */
     #chat-wrapper {
       position: relative;
       flex: 1;
@@ -1256,8 +1373,8 @@
       border-radius: 8px;
       padding: 12px 14px;
       display: flex;
-      gap: 10px;
-      align-items: flex-start;
+      flex-direction: column;
+      gap: 6px;
       box-shadow: var(--shadow-card);
       animation: fadeIn 0.2s ease;
       transition: opacity 0.2s, border-color 0.2s, background-color 0.2s, box-shadow 0.2s;
@@ -1265,8 +1382,10 @@
 
     /* Post rápido de linha única (Olho fechado / Boca) */
     .message-card.is-quick {
+      flex-direction: row;
       padding: 8px 14px;
       align-items: center;
+      gap: 10px;
     }
 
     .message-card.is-quick .msg-quick-text {
@@ -1285,13 +1404,11 @@
       box-shadow: 0 0 0 1px var(--accent), 0 4px 12px rgba(0, 0, 0, 0.25);
     }
 
-    /* Destaque temporário ao buscar um post pela lupa */
     .message-card.search-highlight {
       box-shadow: 0 0 0 2px var(--accent), 0 0 18px rgba(167, 139, 250, 0.45);
       background-color: var(--bg-card-highlight);
     }
 
-    /* Post de Continuação (C): recuado para a direita + linha curva conectora */
     .message-card.is-continuation {
       margin-left: 42px;
       margin-top: -4px;
@@ -1339,23 +1456,29 @@
       to { opacity: 1; transform: translateY(0); }
     }
 
-    /* Coluna esquerda: Checkbox de Visto + Botão C (Continue) + Botão Editar */
-    .msg-controls-col {
+    /* Barra horizontal de ícones sempre visível abaixo das falas */
+    .msg-actions-bar {
       display: flex;
-      flex-direction: column;
       align-items: center;
-      gap: 6px;
-      padding-top: 2px;
-      flex-shrink: 0;
+      gap: 7px;
+      margin-top: 2px;
+      flex-wrap: wrap;
+    }
+
+    .msg-actions-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      flex-direction: row-reverse;
     }
 
     .msg-check {
       appearance: none;
       -webkit-appearance: none;
-      width: 19px;
-      height: 19px;
+      width: 22px;
+      height: 22px;
       border: 2px solid var(--border-input);
-      border-radius: 4px;
+      border-radius: 5px;
       background-color: var(--bg-main);
       cursor: pointer;
       display: flex;
@@ -1377,20 +1500,21 @@
     .msg-check:checked::after {
       content: '✓';
       color: #ffffff;
-      font-size: 0.8rem;
+      font-size: 0.85rem;
       font-weight: bold;
       line-height: 1;
     }
 
     .btn-continue,
-    .btn-edit {
-      width: 19px;
-      height: 19px;
+    .btn-edit,
+    .btn-translate {
+      width: 22px;
+      height: 22px;
       border: 2px solid var(--border-input);
-      border-radius: 4px;
+      border-radius: 5px;
       background-color: var(--bg-main);
       color: var(--text-muted);
-      font-size: 0.72rem;
+      font-size: 0.75rem;
       font-weight: bold;
       line-height: 1;
       cursor: pointer;
@@ -1402,20 +1526,37 @@
     }
 
     .btn-edit {
-      font-size: 0.68rem;
+      font-size: 0.72rem;
+    }
+
+    .btn-translate svg {
+      width: 13px;
+      height: 13px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2.2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
     }
 
     .btn-continue:hover,
-    .btn-edit:hover {
+    .btn-edit:hover,
+    .btn-translate:hover {
       border-color: var(--accent);
       color: var(--accent);
     }
 
     .btn-continue.active,
-    .btn-edit.active {
+    .btn-edit.active,
+    .btn-translate.active {
       background-color: var(--accent-btn);
       border-color: var(--accent);
       color: #ffffff;
+    }
+
+    .btn-translate:disabled {
+      opacity: 0.5;
+      cursor: wait;
     }
 
     .msg-body {
@@ -1493,7 +1634,6 @@
       color: var(--accent);
     }
 
-    /* Coluna do X + numeração sutil abaixo */
     .msg-delete-col {
       display: flex;
       flex-direction: column;
@@ -1547,6 +1687,19 @@
       color: var(--accent-btn);
     }
 
+    .msg-lang-tag {
+      display: inline-block;
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--accent);
+      background-color: var(--border);
+      padding: 1px 5px;
+      border-radius: 4px;
+      margin-left: 6px;
+      vertical-align: middle;
+      font-style: normal;
+    }
+
     /* Formulário Inferior Compacto */
     #input-area {
       background-color: var(--bg-panel);
@@ -1560,7 +1713,6 @@
       display: none;
     }
 
-    /* Barra de botões rápidos acima do painel de ações (Olho fechado, Boca & Fala/Pensamento) */
     .quick-actions-wrapper {
       position: relative;
       max-width: 900px;
@@ -1995,58 +2147,81 @@
         <input type="file" id="import-file" accept=".json" style="display: none;" onchange="importarBackup(event)" />
       </div>
 
-      <!-- Botões dentro da Sala de Roteiro (Lupa, Imagem, Olho, Certinho, Lápis) -->
+      <!-- Botão 3 linhas horizontais dentro da Sala de Roteiro (abre janelinha vertical de cima para baixo) -->
       <div class="header-actions" id="script-actions" style="display: none;">
-        <div class="search-wrapper" id="search-wrapper">
-          <button type="button" id="btn-search" class="icon-btn" title="Buscar número do post" onclick="aoClicarBotaoBusca(event)">
+        <div class="room-tools-wrapper" id="room-tools-wrapper">
+          <button type="button" id="btn-room-tools" class="icon-btn" title="Opções da sala" onclick="aoClicarMenuSala(event)">
             <svg viewBox="0 0 24 24">
-              <circle cx="11" cy="11" r="7"></circle>
-              <line x1="16.5" y1="16.5" x2="21" y2="21"></line>
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <line x1="3" y1="12" x2="21" y2="12"></line>
+              <line x1="3" y1="18" x2="21" y2="18"></line>
             </svg>
           </button>
-          <div class="search-popover" id="search-popover">
-            <div class="search-row">
-              <input type="text" id="search-post-input" inputmode="numeric" placeholder="# Nº" />
-              <button type="button" id="btn-search-go" onclick="buscarPostPorNumero()">Ir</button>
+
+          <div class="room-tools-popover" id="room-tools-popover">
+            <button type="button" id="btn-translate-all" class="icon-btn" title="Traduzir todas as falas (PT ↔ EN)" onclick="alternarTraducaoSala()">
+              <svg viewBox="0 0 24 24">
+                <path d="m5 8 6 6"></path>
+                <path d="m4 14 6-6 2-3"></path>
+                <path d="M2 5h12"></path>
+                <path d="M7 2h1"></path>
+                <path d="m22 22-5-10-5 10"></path>
+                <path d="M14 18h6"></path>
+              </svg>
+            </button>
+
+            <div class="search-wrapper" id="search-wrapper">
+              <button type="button" id="btn-search" class="icon-btn" title="Buscar número do post" onclick="aoClicarBotaoBusca(event)">
+                <svg viewBox="0 0 24 24">
+                  <circle cx="11" cy="11" r="7"></circle>
+                  <line x1="16.5" y1="16.5" x2="21" y2="21"></line>
+                </svg>
+              </button>
+              <div class="search-popover" id="search-popover">
+                <div class="search-row">
+                  <input type="text" id="search-post-input" inputmode="numeric" placeholder="# Nº" />
+                  <button type="button" id="btn-search-go" onclick="buscarPostPorNumero()">Ir</button>
+                </div>
+                <span id="search-feedback">Post não encontrado</span>
+              </div>
             </div>
-            <span id="search-feedback">Post não encontrado</span>
+
+            <div class="bg-wrapper" id="bg-wrapper">
+              <button type="button" id="btn-bg" class="icon-btn" title="Plano de fundo" onclick="aoClicarBotaoFundo(event)">
+                <svg viewBox="0 0 24 24">
+                  <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                  <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                  <polyline points="21 15 16 10 5 21"></polyline>
+                </svg>
+              </button>
+              <div class="bg-menu" id="bg-menu">
+                <button type="button" class="bg-menu-btn" onclick="escolherImagemFundo()">Trocar imagem</button>
+                <button type="button" class="bg-menu-btn danger" onclick="removerFundo()">Remover fundo</button>
+              </div>
+              <input type="file" id="bg-file-input" accept="image/*" style="display: none;" onchange="aoSelecionarFundo(event)" />
+            </div>
+
+            <button type="button" id="btn-analysis" class="icon-btn" title="Modo Análise" onclick="alternarModoAnalise()">
+              <svg viewBox="0 0 24 24">
+                <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"></path>
+                <circle cx="12" cy="12" r="3"></circle>
+              </svg>
+            </button>
+
+            <button type="button" id="btn-finish-room" class="icon-btn" title="Marcar sala como finalizada" onclick="aoClicarFinalizarSala()">
+              <svg viewBox="0 0 24 24">
+                <polyline points="20 6 9 17 4 12"></polyline>
+              </svg>
+            </button>
+
+            <button type="button" id="btn-edit-cast" class="icon-btn" title="Editar Elenco" style="display: none;" onclick="abrirElenco(); fecharMenuSala();">
+              <svg viewBox="0 0 24 24">
+                <path d="M12 20h9"></path>
+                <path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4 12.5-12.5z"></path>
+              </svg>
+            </button>
           </div>
         </div>
-
-        <div class="bg-wrapper" id="bg-wrapper">
-          <button type="button" id="btn-bg" class="icon-btn" title="Plano de fundo" onclick="aoClicarBotaoFundo(event)">
-            <svg viewBox="0 0 24 24">
-              <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
-              <circle cx="8.5" cy="8.5" r="1.5"></circle>
-              <polyline points="21 15 16 10 5 21"></polyline>
-            </svg>
-          </button>
-          <div class="bg-menu" id="bg-menu">
-            <button type="button" class="bg-menu-btn" onclick="escolherImagemFundo()">Trocar imagem</button>
-            <button type="button" class="bg-menu-btn danger" onclick="removerFundo()">Remover fundo</button>
-          </div>
-          <input type="file" id="bg-file-input" accept="image/*" style="display: none;" onchange="aoSelecionarFundo(event)" />
-        </div>
-
-        <button type="button" id="btn-analysis" class="icon-btn" title="Modo Análise" onclick="alternarModoAnalise()">
-          <svg viewBox="0 0 24 24">
-            <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"></path>
-            <circle cx="12" cy="12" r="3"></circle>
-          </svg>
-        </button>
-
-        <button type="button" id="btn-finish-room" class="icon-btn" title="Marcar sala como finalizada" onclick="aoClicarFinalizarSala()">
-          <svg viewBox="0 0 24 24">
-            <polyline points="20 6 9 17 4 12"></polyline>
-          </svg>
-        </button>
-
-        <button type="button" id="btn-edit-cast" class="icon-btn" title="Editar Elenco" style="display: none;" onclick="abrirElenco()">
-          <svg viewBox="0 0 24 24">
-            <path d="M12 20h9"></path>
-            <path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4 12.5-12.5z"></path>
-          </svg>
-        </button>
       </div>
     </div>
   </header>
@@ -2101,6 +2276,14 @@
     <button type="button" id="btn-undo-delete" onclick="desfazerDelete()">Desfazer</button>
   </div>
 
+  <!-- JANELINHA DISCRETA DE STATUS DA TRADUÇÃO (CANTO SUPERIOR DIREITO) -->
+  <div id="translate-toast" role="status" aria-live="polite">
+    <svg viewBox="0 0 24 24">
+      <polyline points="20 6 9 17 4 12"></polyline>
+    </svg>
+    <span id="translate-toast-text">Tudo traduzido!</span>
+  </div>
+
   <!-- GAVETA LATERAL (MENU DE 3 LINHAS) -->
   <div class="drawer-backdrop" id="drawer-backdrop" onclick="fecharDrawer()"></div>
   <aside class="side-drawer" id="side-drawer">
@@ -2114,7 +2297,20 @@
       <button type="button" class="drawer-btn" onclick="document.getElementById('import-file').click(); fecharDrawer();">Abrir Backup</button>
     </div>
 
-    <div class="drawer-footer">Versão: 1.0.0</div>
+    <!-- Tradutor Adaptativo com IA (Opcional) -->
+    <div class="drawer-translator-box">
+      <div class="drawer-translator-title">
+        <span class="status-dot" id="apiStatusDot"></span>
+        Tradutor IA (Opcional)
+      </div>
+      <input type="password" id="geminiKeyInput" class="drawer-translator-input" placeholder="Chave API Gemini (AI Studio)..." />
+      <button type="button" class="drawer-translator-save" onclick="salvarChaveGemini()">Salvar chave</button>
+      <div class="drawer-translator-hint">
+        Sem chave: usa pré-adaptador de gírias + tradutor gratuito. Com chave: adapta gírias e tom de anime com IA.
+      </div>
+    </div>
+
+    <div class="drawer-footer">Versão: 1.0.1</div>
   </aside>
 
   <!-- SALA 1: MENU DE SALAS / PROJETOS -->
@@ -2125,7 +2321,6 @@
 
   <!-- SALA 2: ROTEIRO DA SALA SELECIONADA -->
   <section id="script-view">
-    <!-- Barra de Elenco (OCs) da Sala -->
     <div id="cast-panel">
       <div class="cast-inner">
         <div class="cast-header">
@@ -2144,7 +2339,6 @@
     </div>
 
     <section id="input-area">
-      <!-- Botões rápidos acima do painel de ações (Olho fechado, Boca & Fala/Pensamento) -->
       <div class="quick-actions-wrapper" id="quick-actions-wrapper">
         <button type="button" class="quick-action-btn" id="btn-quick-blink" title="Personagem Piscou" onclick="abrirMenuAcaoRapida('blink', event)">
           <svg viewBox="0 0 24 24">
@@ -2163,7 +2357,6 @@
           </svg>
         </button>
 
-        <!-- Botão alternador: Balão de Fala / Nuvem de Pensamento -->
         <button type="button" class="quick-action-btn" id="btn-speech-mode" title="Modo atual: Fala (clique para Pensamento)" onclick="alternarModoFala()">
           <svg id="icon-speech-talk" viewBox="0 0 24 24">
             <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
@@ -2219,6 +2412,10 @@
     const roomsActions = document.getElementById('rooms-actions');
     const scriptActions = document.getElementById('script-actions');
 
+    const roomToolsWrapper = document.getElementById('room-tools-wrapper');
+    const btnRoomTools = document.getElementById('btn-room-tools');
+    const roomToolsPopover = document.getElementById('room-tools-popover');
+
     const drawerBackdrop = document.getElementById('drawer-backdrop');
     const sideDrawer = document.getElementById('side-drawer');
 
@@ -2230,6 +2427,8 @@
     const exportFilenameInput = document.getElementById('export-filename-input');
     const btnExportToggleAll = document.getElementById('btn-export-toggle-all');
     const undoToast = document.getElementById('undo-toast');
+    const translateToast = document.getElementById('translate-toast');
+    const translateToastText = document.getElementById('translate-toast-text');
 
     const thumbFileInput = document.getElementById('thumb-file-input');
 
@@ -2291,7 +2490,7 @@
     const OPCOES_FIXAS = ['All', 'Nada'];
     let nomesSelecionados = [];
     let modoAnalise = false;
-    let modoFala = 'fala'; // 'fala' | 'pensamento'
+    let modoFala = 'fala';
     let continueAlvoIndex = null;
     let editandoIndex = null;
     let acaoRapidaAtiva = null;
@@ -2299,10 +2498,323 @@
     let deletePendenteIndex = null;
     let ultimoDeletado = null;
     let undoTimer = null;
+    let translateToastTimer = null;
     let highlightTimer = null;
 
     let salasExpandidas = new Set();
     let thumbAlvoSalaId = null;
+
+    /* ================= MENU VERTICAL (3 LINHAS HORIZONTAIS) DO CABEÇALHO DA SALA ================= */
+    function aoClicarMenuSala(e) {
+      e.stopPropagation();
+      themePicker.classList.remove('open');
+      fecharMenuAcaoRapida();
+
+      const abriu = roomToolsPopover.classList.toggle('open');
+      btnRoomTools.classList.toggle('active', abriu);
+      if (!abriu) {
+        fecharBusca();
+        bgMenu.classList.remove('open');
+      }
+    }
+
+    function fecharMenuSala() {
+      roomToolsPopover.classList.remove('open');
+      btnRoomTools.classList.remove('active');
+      fecharBusca();
+      bgMenu.classList.remove('open');
+    }
+
+    /* ================= TRADUTOR ADAPTATIVO PT → EN (EM LOTES DE 5) ================= */
+    const STORAGE_KEY_GEMINI = 'ocnote_gemini_api_key';
+
+    const GIRIAS_PT_PARA_NATURAL = [
+      [/\btá tirando com a minha cara\b/gi, 'está me provocando'],
+      [/\btá de sacanagem\b/gi, 'está brincando'],
+      [/\bnem ferrando\b/gi, 'de jeito nenhum'],
+      [/\btankou\b/gi, 'aguentou'],
+      [/\bamassou\b/gi, 'destruiu'],
+      [/\bdeu ruim\b/gi, 'deu errado'],
+      [/\bque daora\b/gi, 'que legal'],
+      [/\bmano\b/gi, 'cara'],
+      [/\bparça\b/gi, 'amigo'],
+      [/\bbicho\b/gi, 'cara'],
+      [/\bpô\b/gi, 'ah']
+    ];
+
+    function esperar(ms) {
+      return new Promise(resolve => setTimeout(resolve, ms));
+    }
+
+    function mostrarToastTraducao(mensagem, persistente = false) {
+      if (translateToastTimer) {
+        clearTimeout(translateToastTimer);
+        translateToastTimer = null;
+      }
+      translateToastText.textContent = mensagem;
+      translateToast.classList.add('show');
+      if (!persistente) {
+        translateToastTimer = setTimeout(() => {
+          translateToast.classList.remove('show');
+          translateToastTimer = null;
+        }, 2800);
+      }
+    }
+
+    function ocultarToastTraducao() {
+      if (translateToastTimer) {
+        clearTimeout(translateToastTimer);
+        translateToastTimer = null;
+      }
+      translateToast.classList.remove('show');
+    }
+
+    function atualizarStatusChaveGemini() {
+      const key = localStorage.getItem(STORAGE_KEY_GEMINI) || '';
+      const input = document.getElementById('geminiKeyInput');
+      const dot = document.getElementById('apiStatusDot');
+      if (input) input.value = key;
+      if (dot) dot.classList.toggle('on', key.trim().length > 0);
+    }
+
+    function salvarChaveGemini() {
+      const input = document.getElementById('geminiKeyInput');
+      const val = (input ? input.value : '').trim();
+      if (val) {
+        localStorage.setItem(STORAGE_KEY_GEMINI, val);
+      } else {
+        localStorage.removeItem(STORAGE_KEY_GEMINI);
+      }
+      atualizarStatusChaveGemini();
+      alert(val ? 'Chave salva! O tradutor agora vai adaptar falas com IA.' : 'Chave removida. Voltando ao modo gratuito.');
+    }
+
+    function preAdaptarGirias(texto) {
+      let adaptado = texto;
+      for (const [regex, substituto] of GIRIAS_PT_PARA_NATURAL) {
+        adaptado = adaptado.replace(regex, substituto);
+      }
+      return adaptado;
+    }
+
+    async function traduzirComGemini(texto, apiKey) {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const body = {
+        contents: [
+          {
+            parts: [
+              {
+                text: `Translate this Brazilian Portuguese reaction/anime script line into natural English, adapting slang, humor, and tone so it sounds like a native speaker (not literal or robotic). Return ONLY the translated line, nothing else:\n\n"${texto}"`
+              }
+            ]
+          }
+        ]
+      };
+
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      });
+
+      if (!res.ok) throw new Error('Erro na API Gemini');
+      const data = await res.json();
+      const saida = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+      if (!saida) throw new Error('Resposta vazia');
+      return saida.replace(/^["']|["']$/g, '');
+    }
+
+    async function traduzirLoteGemini(textos, apiKey) {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{
+            parts: [{
+              text: `Translate each Brazilian Portuguese reaction/anime script line in this JSON array into natural English, adapting slang, humor, and tone. Return ONLY a valid JSON array of strings with the exact same length and order:\n\n${JSON.stringify(textos)}`
+            }]
+          }]
+        })
+      });
+
+      if (!res.ok) throw new Error('Erro na API Gemini');
+      const data = await res.json();
+      const bruto = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || '';
+      const limpo = bruto.replace(/^```json\s*/i, '').replace(/```$/i, '').trim();
+      const lista = JSON.parse(limpo);
+
+      if (!Array.isArray(lista) || lista.length !== textos.length) {
+        throw new Error('Formato inesperado');
+      }
+      return lista;
+    }
+
+    async function traduzirComMyMemory(texto) {
+      const adaptado = preAdaptarGirias(texto);
+      const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(adaptado)}&langpair=pt-BR|en-US`;
+      const res = await fetch(url);
+      if (!res.ok) throw new Error('Erro na API MyMemory');
+      const data = await res.json();
+      if (!data?.responseData?.translatedText) throw new Error('Resposta inválida');
+      return data.responseData.translatedText;
+    }
+
+    async function alternarTraducaoPost(index, btn) {
+      const sala = getSalaAtual();
+      if (!sala || !sala.itens[index]) return;
+      const item = sala.itens[index];
+      const textoOriginal = (item.falas || '').trim();
+      if (!textoOriginal) return;
+
+      if (item.mostrandoEn) {
+        item.mostrandoEn = false;
+        salvarLocal();
+        renderizarRoteiro(false);
+        return;
+      }
+
+      if (item.falasEn && item.falasEnOrigem === textoOriginal) {
+        item.mostrandoEn = true;
+        salvarLocal();
+        renderizarRoteiro(false);
+        return;
+      }
+
+      btn.disabled = true;
+      const apiKey = (localStorage.getItem(STORAGE_KEY_GEMINI) || '').trim();
+
+      try {
+        const traduzido = apiKey
+          ? await traduzirComGemini(textoOriginal, apiKey)
+          : await traduzirComMyMemory(textoOriginal);
+
+        item.falasEn = traduzido;
+        item.falasEnOrigem = textoOriginal;
+        item.mostrandoEn = true;
+        salvarLocal();
+        renderizarRoteiro(false);
+      } catch (err) {
+        alert('Não foi possível traduzir agora. Verifique sua conexão ou chave de API.');
+        btn.disabled = false;
+      }
+    }
+
+    function atualizarBotaoTraduzirTudo() {
+      const btn = document.getElementById('btn-translate-all');
+      const sala = getSalaAtual();
+      if (!btn || !sala) return;
+
+      const comFala = sala.itens.filter(i => i.falas && i.falas.trim() !== '');
+      const todosEn = comFala.length > 0 && comFala.every(i => i.mostrandoEn && i.falasEn);
+
+      btn.classList.toggle('active', todosEn);
+      btn.title = todosEn
+        ? 'Voltar todas as falas para Português'
+        : 'Traduzir todas as falas (PT → EN)';
+    }
+
+    async function alternarTraducaoSala() {
+      const sala = getSalaAtual();
+      const btn = document.getElementById('btn-translate-all');
+      if (!sala || !btn) return;
+
+      const indicesComFala = [];
+      sala.itens.forEach((item, idx) => {
+        if (item.falas && item.falas.trim() !== '') indicesComFala.push(idx);
+      });
+
+      if (indicesComFala.length === 0) {
+        mostrarToastTraducao('Nenhuma fala para traduzir.');
+        return;
+      }
+
+      const todosEmEn = indicesComFala.every(idx => {
+        const it = sala.itens[idx];
+        return it.mostrandoEn && it.falasEn && it.falasEnOrigem === it.falas.trim();
+      });
+
+      if (todosEmEn) {
+        indicesComFala.forEach(idx => { sala.itens[idx].mostrandoEn = false; });
+        salvarLocal();
+        renderizarRoteiro(false);
+        mostrarToastTraducao('Tudo de volta em Português!');
+        return;
+      }
+
+      const pendentes = indicesComFala.filter(idx => {
+        const it = sala.itens[idx];
+        const orig = it.falas.trim();
+        return !(it.falasEn && it.falasEnOrigem === orig);
+      });
+
+      if (pendentes.length === 0) {
+        indicesComFala.forEach(idx => { sala.itens[idx].mostrandoEn = true; });
+        salvarLocal();
+        renderizarRoteiro(false);
+        mostrarToastTraducao('Tudo traduzido para Inglês!');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.classList.add('translating');
+      const apiKey = (localStorage.getItem(STORAGE_KEY_GEMINI) || '').trim();
+      const TAMANHO_LOTE = 5;
+      let traduzidasAgora = 0;
+
+      try {
+        for (let i = 0; i < pendentes.length; i += TAMANHO_LOTE) {
+          const lote = pendentes.slice(i, i + TAMANHO_LOTE);
+          const fimLote = Math.min(i + lote.length, pendentes.length);
+          mostrarToastTraducao(`Traduzindo ${fimLote}/${pendentes.length}...`, true);
+
+          if (apiKey) {
+            const textos = lote.map(idx => sala.itens[idx].falas.trim());
+            const lista = await traduzirLoteGemini(textos, apiKey);
+            lote.forEach((idx, pos) => {
+              const orig = sala.itens[idx].falas.trim();
+              sala.itens[idx].falasEn = String(lista[pos] || orig).trim();
+              sala.itens[idx].falasEnOrigem = orig;
+              sala.itens[idx].mostrandoEn = true;
+            });
+          } else {
+            await Promise.all(lote.map(async (idx) => {
+              const orig = sala.itens[idx].falas.trim();
+              const traduzido = await traduzirComMyMemory(orig);
+              sala.itens[idx].falasEn = traduzido;
+              sala.itens[idx].falasEnOrigem = orig;
+              sala.itens[idx].mostrandoEn = true;
+            }));
+          }
+
+          traduzidasAgora += lote.length;
+          salvarLocal();
+          renderizarRoteiro(false);
+
+          if (i + TAMANHO_LOTE < pendentes.length) {
+            await esperar(500);
+          }
+        }
+
+        indicesComFala.forEach(idx => {
+          if (sala.itens[idx].falasEn) sala.itens[idx].mostrandoEn = true;
+        });
+        salvarLocal();
+        renderizarRoteiro(false);
+        mostrarToastTraducao('Tudo traduzido para Inglês!');
+      } catch (err) {
+        if (traduzidasAgora > 0) {
+          mostrarToastTraducao(`Parcial: ${traduzidasAgora}/${pendentes.length} traduzidas.`);
+        } else {
+          ocultarToastTraducao();
+        }
+        alert('Não foi possível traduzir o restante das falas agora. As que já foram traduzidas ficaram salvas.');
+      } finally {
+        btn.disabled = false;
+        btn.classList.remove('translating');
+        atualizarBotaoTraduzirTudo();
+      }
+    }
 
     /* ================= MODO CLARO / NOTURNO (SOL & LUA) ================= */
     function aplicarModoClaroNoturno(modo) {
@@ -2473,8 +2985,7 @@
       if (!sala) return;
 
       themePicker.classList.remove('open');
-      bgMenu.classList.remove('open');
-      fecharBusca();
+      fecharMenuSala();
 
       if (acaoRapidaAtiva === tipo) {
         fecharMenuAcaoRapida();
@@ -2493,7 +3004,6 @@
 
       quickCastList.innerHTML = '';
 
-      // Opção fixa "All" sempre no topo
       const btnAll = document.createElement('button');
       btnAll.type = 'button';
       btnAll.className = 'quick-cast-option builtin';
@@ -2592,7 +3102,7 @@
       searchFeedback.style.display = 'none';
       const alvo = chatContainer.querySelector(`.message-card[data-post-num="${numero}"]`);
       if (alvo) {
-        fecharBusca();
+        fecharMenuSala();
         alvo.scrollIntoView({ behavior: 'smooth', block: 'center' });
 
         chatContainer.querySelectorAll('.message-card.search-highlight').forEach(el => {
@@ -2684,6 +3194,7 @@
 
     /* ================= GAVETA LATERAL (MENU DE 3 LINHAS) ================= */
     function abrirDrawer() {
+      atualizarStatusChaveGemini();
       sideDrawer.classList.add('open');
       drawerBackdrop.classList.add('open');
     }
@@ -3138,8 +3649,7 @@
 
     themeToggleBtn.addEventListener('click', (e) => {
       e.stopPropagation();
-      bgMenu.classList.remove('open');
-      fecharBusca();
+      fecharMenuSala();
       fecharMenuAcaoRapida();
       themePicker.classList.toggle('open');
     });
@@ -3148,11 +3658,8 @@
       if (themePicker.classList.contains('open') && !themeWrapper.contains(e.target)) {
         themePicker.classList.remove('open');
       }
-      if (bgMenu.classList.contains('open') && !bgWrapper.contains(e.target)) {
-        bgMenu.classList.remove('open');
-      }
-      if (searchPopover.classList.contains('open') && !searchWrapper.contains(e.target)) {
-        fecharBusca();
+      if (roomToolsPopover.classList.contains('open') && !roomToolsWrapper.contains(e.target)) {
+        fecharMenuSala();
       }
       if (quickCastPopover.classList.contains('open') && !quickActionsWrapper.contains(e.target)) {
         fecharMenuAcaoRapida();
@@ -3242,8 +3749,6 @@
       const qtdMarcadas = checks.filter(c => c.checked).length;
       const todasMarcadas = checks.length > 0 && qtdMarcadas === checks.length;
       btnExportToggleAll.textContent = todasMarcadas ? 'Desmarcar todas' : 'Marcar todas';
-
-      // Mostra a barrinha de nome do arquivo somente se 2 ou mais salas estiverem marcadas
       exportFilenameWrap.classList.toggle('show', qtdMarcadas > 1);
     }
 
@@ -3340,7 +3845,6 @@
       fecharModalExportar();
     }
 
-    /* Importar sempre mantém as salas existentes e adiciona as novas */
     function importarBackup(event) {
       const file = event.target.files[0];
       if (!file) return;
@@ -3531,7 +4035,6 @@
           ? (expandida ? 'Esconder opções da thumb' : 'Mostrar opções da thumb')
           : (expandida ? 'Recolher thumb' : 'Abrir área da thumb (16:9)');
 
-        // Se já tem thumb e a seta está fechada, clicar na thumb abre a sala normalmente
         const slotClick = temThumb
           ? ''
           : `onclick="event.stopPropagation(); escolherThumb('${sala.id}', event)"`;
@@ -3562,7 +4065,6 @@
       });
     }
 
-    /* Cria sala direto e já entra nela para definir o nome */
     function criarSalaDireto() {
       const novaSala = {
         id: Date.now().toString(),
@@ -3597,14 +4099,14 @@
       garantirElenco(sala);
 
       fecharDrawer();
-      fecharBusca();
+      fecharMenuSala();
       fecharMenuAcaoRapida();
       fecharConfirmacaoDelete();
       fecharConfirmacaoReabrir();
       fecharModalExportar();
       ocultarToastDesfazer();
+      ocultarToastTraducao();
       themePicker.classList.remove('open');
-      bgMenu.classList.remove('open');
       modoAnalise = Boolean(sala.finalizada);
       limparContinue();
       limparEdicao();
@@ -3636,13 +4138,13 @@
         salvarLocal();
       }
 
-      fecharBusca();
+      fecharMenuSala();
       fecharMenuAcaoRapida();
       fecharConfirmacaoDelete();
       fecharConfirmacaoReabrir();
       fecharModalExportar();
       ocultarToastDesfazer();
-      bgMenu.classList.remove('open');
+      ocultarToastTraducao();
       salaAtualId = null;
       modoAnalise = false;
       limparContinue();
@@ -3684,6 +4186,7 @@
 
       if (!sala || sala.itens.length === 0) {
         chatContainer.innerHTML = '<p class="empty-msg">Nenhuma cena postada nesta sala ainda. Preencha as barras abaixo!</p>';
+        atualizarBotaoTraduzirTudo();
         return;
       }
 
@@ -3706,9 +4209,7 @@
 
         if (isQuick) {
           card.innerHTML = `
-            <div class="msg-controls-col" style="flex-direction: row; padding-top: 0;">
-              <input type="checkbox" class="msg-check" title="Marcar como visto" ${item.visto ? 'checked' : ''} onchange="alternarVisto(${index})" />
-            </div>
+            <input type="checkbox" class="msg-check" title="Marcar como visto" ${item.visto ? 'checked' : ''} onchange="alternarVisto(${index})" />
             <div class="msg-body">
               <div class="msg-quick-text">${escapeHTML(item.acao || '')}</div>
             </div>
@@ -3721,6 +4222,9 @@
           const nomeExibir = item.nome && item.nome.toLowerCase() !== 'nada' ? item.nome : '';
           const spanNome = nomeExibir ? `<span class="msg-name">${escapeHTML(nomeExibir)}</span>` : '';
           const temFala = item.falas && item.falas.trim() !== '';
+          const mostrandoEn = Boolean(item.mostrandoEn && item.falasEn);
+          const textoFalaExibir = mostrandoEn ? item.falasEn : (item.falas || '');
+          const tagEn = mostrandoEn ? '<span class="msg-lang-tag">EN</span>' : '';
 
           const badgePensamento = (temFala && isThought)
             ? `<span class="msg-mode-badge" title="Pensamento">
@@ -3735,19 +4239,29 @@
 
           const falaHtml = temFala
             ? (isThought
-                ? `<div class="msg-speech is-thought">(${escapeHTML(item.falas)})</div>`
-                : `<div class="msg-speech">"${escapeHTML(item.falas)}"</div>`)
+                ? `<div class="msg-speech is-thought">(${escapeHTML(textoFalaExibir)})${tagEn}</div>`
+                : `<div class="msg-speech">"${escapeHTML(textoFalaExibir)}"${tagEn}</div>`)
             : '';
 
           const cAtivo = continueAlvoIndex === index ? ' active' : '';
           const editAtivo = editandoIndex === index ? ' active' : '';
+          const trAtivo = mostrandoEn ? ' active' : '';
+          const trTitle = mostrandoEn ? 'Voltar fala para Português' : 'Traduzir fala (PT → EN)';
+
+          const btnTraduzirHtml = temFala
+            ? `<button type="button" class="btn-translate${trAtivo}" title="${trTitle}" onclick="alternarTraducaoPost(${index}, this)">
+                <svg viewBox="0 0 24 24">
+                  <path d="m5 8 6 6"></path>
+                  <path d="m4 14 6-6 2-3"></path>
+                  <path d="M2 5h12"></path>
+                  <path d="M7 2h1"></path>
+                  <path d="m22 22-5-10-5 10"></path>
+                  <path d="M14 18h6"></path>
+                </svg>
+              </button>`
+            : '';
 
           card.innerHTML = `
-            <div class="msg-controls-col">
-              <input type="checkbox" class="msg-check" title="Marcar como visto" ${item.visto ? 'checked' : ''} onchange="alternarVisto(${index})" />
-              <button type="button" class="btn-continue${cAtivo}" title="Continuar no mesmo tempo (C)" onclick="ativarContinue(${index})">C</button>
-              <button type="button" class="btn-edit${editAtivo}" title="Editar este post" onclick="editarItem(${index})">✎</button>
-            </div>
             <div class="msg-body">
               <div class="msg-header">
                 <div class="msg-name-wrap">
@@ -3764,6 +4278,14 @@
               </div>
               <div class="msg-action">*${escapeHTML(item.acao)}*</div>
               ${falaHtml}
+              <div class="msg-actions-bar">
+                <div class="msg-actions-row">
+                  ${btnTraduzirHtml}
+                  <button type="button" class="btn-edit${editAtivo}" title="Editar este post" onclick="editarItem(${index})">✎</button>
+                  <button type="button" class="btn-continue${cAtivo}" title="Continuar no mesmo tempo (C)" onclick="ativarContinue(${index})">C</button>
+                  <input type="checkbox" class="msg-check" title="Marcar como visto" ${item.visto ? 'checked' : ''} onchange="alternarVisto(${index})" />
+                </div>
+              </div>
             </div>
           `;
         }
@@ -3776,6 +4298,8 @@
       } else {
         chatContainer.scrollTop = scrollAtual;
       }
+
+      atualizarBotaoTraduzirTudo();
     }
 
     form.addEventListener('submit', function(e) {
@@ -3805,6 +4329,11 @@
         errorMsg.style.display = 'none';
         alvo.nome = nome;
         alvo.acao = acao;
+        if (alvo.falas !== falas) {
+          delete alvo.falasEn;
+          delete alvo.falasEnOrigem;
+          alvo.mostrandoEn = false;
+        }
         alvo.falas = falas;
         alvo.tipoFala = tipoFala;
         alvo.time = time;
@@ -3879,7 +4408,7 @@
       mostrarToastDesfazer();
     }
 
-    // Inicia na tela de salas e prepara o campo de nome inicial
+    atualizarStatusChaveGemini();
     resetarCamposNome();
     renderizarSalas();
   </script>
