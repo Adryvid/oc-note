@@ -69,12 +69,12 @@
       transition: background-color 0.2s, color 0.2s;
     }
 
-    /* Esconde a barra de rolagem mantendo a rolagem funcionando */
     #chat-container,
     #rooms-view,
     .oc-dropdown,
     .export-list,
-    .quick-cast-list {
+    .quick-cast-list,
+    .yt-saved-list {
       scrollbar-width: none;
       -ms-overflow-style: none;
     }
@@ -83,7 +83,8 @@
     #rooms-view::-webkit-scrollbar,
     .oc-dropdown::-webkit-scrollbar,
     .export-list::-webkit-scrollbar,
-    .quick-cast-list::-webkit-scrollbar {
+    .quick-cast-list::-webkit-scrollbar,
+    .yt-saved-list::-webkit-scrollbar {
       display: none;
     }
 
@@ -164,7 +165,6 @@
       background-color: var(--border-input);
     }
 
-    /* Botões de ícone no cabeçalho */
     .icon-btn {
       background-color: var(--border);
       color: var(--text-main);
@@ -225,7 +225,6 @@
       animation: spinIcon 1s linear infinite;
     }
 
-    /* Botão 3 linhas horizontais e janelinha vertical de ações da sala */
     .room-tools-wrapper {
       position: relative;
       display: flex;
@@ -252,10 +251,10 @@
       display: flex;
     }
 
-    /* Bolinha & Janelinha Vertical de Cor Secundária */
     .theme-wrapper,
     .bg-wrapper,
-    .search-wrapper {
+    .search-wrapper,
+    .yt-menu-wrapper {
       position: relative;
       display: flex;
       align-items: center;
@@ -299,8 +298,8 @@
       display: flex;
     }
 
-    /* Submenus laterais da janelinha (Lupa e Fundo) */
-    .search-popover {
+    .search-popover,
+    .yt-link-popover {
       display: none;
       position: absolute;
       top: 0;
@@ -316,7 +315,12 @@
       min-width: 175px;
     }
 
-    .search-popover.open {
+    .yt-link-popover {
+      min-width: 245px;
+    }
+
+    .search-popover.open,
+    .yt-link-popover.open {
       display: flex;
     }
 
@@ -326,24 +330,36 @@
       align-items: center;
     }
 
-    #search-post-input {
-      width: 105px;
+    #search-post-input,
+    #yt-url-input {
       background-color: var(--bg-main);
       border: 1px solid var(--border-input);
       border-radius: 6px;
       color: var(--text-main);
-      font-size: 0.9rem;
-      font-family: monospace;
+      font-size: 0.85rem;
       padding: 6px 8px;
       outline: none;
+    }
+
+    #search-post-input {
+      width: 105px;
+      font-size: 0.9rem;
+      font-family: monospace;
       text-align: center;
     }
 
-    #search-post-input:focus {
+    #yt-url-input {
+      flex: 1;
+      min-width: 0;
+    }
+
+    #search-post-input:focus,
+    #yt-url-input:focus {
       border-color: var(--accent);
     }
 
-    #btn-search-go {
+    #btn-search-go,
+    #btn-yt-save {
       background-color: var(--accent-btn);
       color: #ffffff;
       border: none;
@@ -353,13 +369,94 @@
       font-weight: bold;
       cursor: pointer;
       transition: background 0.15s;
+      flex-shrink: 0;
     }
 
-    #btn-search-go:hover {
+    #btn-search-go:hover,
+    #btn-yt-save:hover {
       background-color: var(--accent-btn-hover);
     }
 
-    #search-feedback {
+    #btn-yt-remove {
+      background: transparent;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      color: #ef4444;
+      border-radius: 6px;
+      padding: 5px 8px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: none;
+    }
+
+    #btn-yt-remove:hover {
+      background-color: rgba(239, 68, 68, 0.15);
+    }
+
+    /* Lista de links salvos na sala */
+    .yt-saved-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      max-height: 140px;
+      overflow-y: auto;
+      margin-top: 2px;
+      padding-top: 6px;
+      border-top: 1px solid var(--border);
+    }
+
+    .yt-saved-item {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .yt-saved-btn {
+      flex: 1;
+      min-width: 0;
+      text-align: left;
+      background-color: var(--bg-main);
+      border: 1px solid var(--border-input);
+      color: var(--text-main);
+      border-radius: 6px;
+      padding: 5px 8px;
+      font-size: 0.78rem;
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .yt-saved-btn:hover {
+      border-color: var(--accent);
+    }
+
+    .yt-saved-btn.active {
+      border-color: var(--accent);
+      background-color: var(--bg-card-highlight);
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .yt-saved-del {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 0.85rem;
+      padding: 4px 6px;
+      border-radius: 4px;
+      flex-shrink: 0;
+    }
+
+    .yt-saved-del:hover {
+      color: #ef4444;
+      background-color: rgba(239, 68, 68, 0.15);
+    }
+
+    #search-feedback,
+    #yt-feedback {
       font-size: 0.76rem;
       color: #ef4444;
       text-align: center;
@@ -459,7 +556,174 @@
       gap: 6px;
     }
 
-    /* ================= MODAIS (CONFIRMAÇÃO & EXPORTAÇÃO) ================= */
+    /* ================= JANELA DO PLAYER DO YOUTUBE ================= */
+    #yt-floating-dock {
+      display: none;
+      position: fixed;
+      top: 72px;
+      right: 0;
+      flex-direction: row;
+      align-items: flex-start;
+      z-index: 25;
+      pointer-events: none;
+    }
+
+    #yt-floating-dock.has-video {
+      display: flex;
+    }
+
+    .yt-collapse-tab {
+      pointer-events: auto;
+      background-color: var(--bg-panel);
+      border: 1px solid var(--border-input);
+      border-right: none;
+      border-radius: 10px 0 0 10px;
+      width: 26px;
+      height: 58px;
+      margin-top: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent);
+      cursor: pointer;
+      box-shadow: -4px 4px 14px rgba(0, 0, 0, 0.35);
+      transition: background 0.15s, color 0.15s;
+      padding: 0;
+      flex-shrink: 0;
+    }
+
+    .yt-collapse-tab:hover {
+      background-color: var(--border);
+    }
+
+    .yt-collapse-tab svg {
+      width: 16px;
+      height: 16px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2.6;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      transition: transform 0.2s ease;
+    }
+
+    #yt-floating-dock.collapsed .yt-collapse-tab svg {
+      transform: rotate(180deg);
+    }
+
+    .yt-window-panel {
+      position: relative;
+      width: 340px;
+      min-width: 220px;
+      max-width: calc(100vw - 38px);
+      background-color: var(--bg-panel);
+      border: 1px solid var(--border-input);
+      border-right: none;
+      border-radius: 12px 0 0 12px;
+      padding: 8px;
+      box-shadow: -6px 10px 26px rgba(0, 0, 0, 0.44);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      pointer-events: auto;
+    }
+
+    #yt-floating-dock.collapsed .yt-window-panel {
+      display: none;
+    }
+
+    /* Alça para redimensionar no PC (canto inferior esquerdo) */
+    .yt-resize-handle {
+      position: absolute;
+      left: -6px;
+      bottom: -6px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background-color: var(--accent-btn);
+      border: 2px solid var(--accent-soft);
+      color: #ffffff;
+      cursor: nesw-resize;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.72rem;
+      line-height: 1;
+      user-select: none;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+      z-index: 5;
+      transition: transform 0.12s;
+    }
+
+    .yt-resize-handle:hover {
+      transform: scale(1.12);
+    }
+
+    .yt-screen-box {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background-color: #000000;
+      border-radius: 8px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .yt-screen-box iframe,
+    #yt-player-mount {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+    }
+
+    .yt-controls-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+    }
+
+    .yt-ctrl-btn {
+      flex: 1;
+      height: 32px;
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      border: 1px solid var(--border-input);
+      border-radius: 7px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+    }
+
+    .yt-ctrl-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .yt-ctrl-btn.primary {
+      background-color: var(--accent-btn);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .yt-ctrl-btn.primary:hover {
+      background-color: var(--accent-btn-hover);
+      color: #ffffff;
+    }
+
+    .yt-ctrl-btn svg {
+      width: 16px;
+      height: 16px;
+      fill: currentColor;
+      stroke: none;
+    }
+
+    /* ================= MODAIS ================= */
     .confirm-backdrop {
       position: fixed;
       inset: 0;
@@ -674,7 +938,7 @@
       background-color: #047857;
     }
 
-    /* ================= TOAST DISCRETO DE DESFAZER & AVISO DE TRADUÇÃO ================= */
+    /* ================= TOASTS ================= */
     #undo-toast,
     #translate-toast {
       position: fixed;
@@ -733,7 +997,7 @@
       color: var(--text-main);
     }
 
-    /* ================= GAVETA LATERAL (MENU DE 3 LINHAS) ================= */
+    /* ================= GAVETA LATERAL ================= */
     .drawer-backdrop {
       position: fixed;
       inset: 0;
@@ -1380,7 +1644,6 @@
       transition: opacity 0.2s, border-color 0.2s, background-color 0.2s, box-shadow 0.2s;
     }
 
-    /* Post rápido de linha única (Olho fechado / Boca) */
     .message-card.is-quick {
       flex-direction: row;
       padding: 8px 14px;
@@ -1456,7 +1719,6 @@
       to { opacity: 1; transform: translateY(0); }
     }
 
-    /* Barra horizontal de ícones sempre visível abaixo das falas */
     .msg-actions-bar {
       display: flex;
       align-items: center;
@@ -1634,6 +1896,14 @@
       color: var(--accent);
     }
 
+    .msg-time.clickable {
+      cursor: pointer;
+    }
+
+    .msg-time.clickable:hover {
+      text-decoration: underline;
+    }
+
     .msg-delete-col {
       display: flex;
       flex-direction: column;
@@ -1700,8 +1970,93 @@
       font-style: normal;
     }
 
-    /* Formulário Inferior Compacto */
+    /* ================= BARRA INFERIOR + SETA DE RECOLHER ================= */
+    #input-dock {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      flex-shrink: 0;
+      z-index: 12;
+      position: relative;
+    }
+
+    #input-collapse-btn {
+      background-color: var(--bg-panel);
+      border: 1px solid var(--border-input);
+      border-bottom: none;
+      border-radius: 10px 10px 0 0;
+      width: 58px;
+      height: 19px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent);
+      cursor: pointer;
+      padding: 0;
+      transition: background 0.15s;
+    }
+
+    #input-collapse-btn:hover {
+      background-color: var(--border);
+    }
+
+    #input-collapse-btn svg {
+      width: 15px;
+      height: 15px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      transition: transform 0.2s ease;
+    }
+
+    #input-dock.collapsed #input-collapse-btn svg {
+      transform: rotate(180deg);
+    }
+
+    /* Mini-barra de Time exposta quando a barra de ações está recolhida e o vídeo está ativo */
+    #collapsed-time-strip {
+      display: none;
+      width: 100%;
+      background-color: var(--bg-panel);
+      border-top: 2px solid var(--border);
+      padding: 6px 16px;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    #input-dock.collapsed.video-active #collapsed-time-strip {
+      display: flex;
+    }
+
+    .collapsed-time-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      letter-spacing: 0.3px;
+    }
+
+    #collapsed-time-display {
+      font-family: monospace;
+      font-size: 0.92rem;
+      font-weight: bold;
+      color: #38bdf8;
+      background-color: var(--bg-main);
+      border: 1px solid var(--border-input);
+      border-radius: 6px;
+      padding: 4px 12px;
+      min-width: 72px;
+      text-align: center;
+    }
+
+    body.light-mode #collapsed-time-display {
+      color: #0284c7;
+    }
+
     #input-area {
+      width: 100%;
       background-color: var(--bg-panel);
       border-top: 2px solid var(--border);
       padding: 8px 16px 12px;
@@ -1709,7 +2064,7 @@
       z-index: 10;
     }
 
-    #input-area.hidden {
+    #input-dock.collapsed #input-area {
       display: none;
     }
 
@@ -1825,7 +2180,7 @@
       max-width: 900px;
       margin: 0 auto;
       display: grid;
-      grid-template-columns: 1fr 120px;
+      grid-template-columns: 1fr 154px;
       gap: 8px;
       align-items: start;
     }
@@ -1933,11 +2288,33 @@
       color: #ffffff;
     }
 
+    /* Wrapper do Time + Botão Esfera T */
+    .time-input-group {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      width: 100%;
+    }
+
     #input-time {
+      flex: 1;
+      min-width: 0;
       font-family: monospace;
       text-align: center;
       letter-spacing: 1px;
       height: 38px;
+      background-color: var(--bg-main);
+      border: 1px solid var(--border-input);
+      color: var(--text-main);
+      padding: 8px 6px;
+      border-radius: 6px;
+      font-size: 0.92rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    #input-time:focus {
+      border-color: var(--accent);
     }
 
     #input-time.locked-c {
@@ -1947,6 +2324,38 @@
       font-weight: bold;
       cursor: not-allowed;
       letter-spacing: 0;
+    }
+
+    .btn-sync-time {
+      width: 38px;
+      height: 38px;
+      padding: 0;
+      border-radius: 50%;
+      border: 1.5px solid var(--accent);
+      background-color: var(--bg-main);
+      color: var(--accent);
+      font-family: monospace;
+      font-size: 0.95rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: background 0.15s, color 0.15s, opacity 0.15s, transform 0.12s;
+    }
+
+    .btn-sync-time:hover:not(:disabled) {
+      background-color: var(--accent-btn);
+      color: #ffffff;
+      transform: scale(1.06);
+    }
+
+    .btn-sync-time:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+      border-color: var(--border-input);
+      color: var(--text-muted);
     }
 
     .oc-dropdown {
@@ -2057,6 +2466,21 @@
         width: 33px;
         height: 33px;
       }
+      /* No celular, o vídeo preenche toda a largura da tela */
+      #yt-floating-dock {
+        left: 0;
+        right: 0;
+        justify-content: flex-end;
+      }
+      .yt-window-panel {
+        width: calc(100vw - 26px) !important;
+        max-width: calc(100vw - 26px) !important;
+        min-width: 0;
+        border-radius: 0 0 0 12px;
+      }
+      .yt-resize-handle {
+        display: none;
+      }
       .theme-picker {
         position: fixed;
         bottom: 20px;
@@ -2079,7 +2503,7 @@
         height: 30px;
       }
       #script-form {
-        grid-template-columns: 1fr 86px;
+        grid-template-columns: 1fr 122px;
       }
       .message-card.is-continuation {
         margin-left: 32px;
@@ -2104,7 +2528,6 @@
     </div>
 
     <div class="header-right">
-      <!-- Controles exclusivos da tela inicial (Cor secundária, Sol/Lua, Menu) -->
       <div class="header-actions" id="rooms-actions">
         <div class="theme-wrapper" id="theme-wrapper">
           <button type="button" id="theme-toggle-btn" title="Mudar cor secundária"></button>
@@ -2147,7 +2570,6 @@
         <input type="file" id="import-file" accept=".json" style="display: none;" onchange="importarBackup(event)" />
       </div>
 
-      <!-- Botão 3 linhas horizontais dentro da Sala de Roteiro (abre janelinha vertical de cima para baixo) -->
       <div class="header-actions" id="script-actions" style="display: none;">
         <div class="room-tools-wrapper" id="room-tools-wrapper">
           <button type="button" id="btn-room-tools" class="icon-btn" title="Opções da sala" onclick="aoClicarMenuSala(event)">
@@ -2159,6 +2581,24 @@
           </button>
 
           <div class="room-tools-popover" id="room-tools-popover">
+            <div class="yt-menu-wrapper" id="yt-menu-wrapper">
+              <button type="button" id="btn-yt-link" class="icon-btn" title="Link do YouTube (Sincronizar Time)" onclick="aoClicarBotaoYoutube(event)">
+                <svg viewBox="0 0 24 24">
+                  <rect x="2" y="5" width="20" height="14" rx="4" ry="4"></rect>
+                  <polygon points="10 9 15 12 10 15 10 9"></polygon>
+                </svg>
+              </button>
+              <div class="yt-link-popover" id="yt-link-popover">
+                <div class="search-row">
+                  <input type="text" id="yt-url-input" placeholder="Cole o link do YouTube..." />
+                  <button type="button" id="btn-yt-save" onclick="salvarLinkYoutube()">OK</button>
+                </div>
+                <div class="yt-saved-list" id="yt-saved-list" style="display: none;"></div>
+                <button type="button" id="btn-yt-remove" onclick="removerLinkYoutube()">Fechar vídeo atual</button>
+                <span id="yt-feedback">Link do YouTube inválido</span>
+              </div>
+            </div>
+
             <button type="button" id="btn-translate-all" class="icon-btn" title="Traduzir todas as falas (PT ↔ EN)" onclick="alternarTraducaoSala()">
               <svg viewBox="0 0 24 24">
                 <path d="m5 8 6 6"></path>
@@ -2226,10 +2666,8 @@
     </div>
   </header>
 
-  <!-- Input invisível para upload da Thumbnail 16:9 no Menu -->
   <input type="file" id="thumb-file-input" accept="image/*" style="display: none;" onchange="aoSelecionarThumb(event)" />
 
-  <!-- MODAL DE CONFIRMAÇÃO PARA DELETAR POST -->
   <div class="confirm-backdrop" id="confirm-delete-modal" onclick="fecharConfirmacaoDelete()">
     <div class="confirm-box" onclick="event.stopPropagation()">
       <p class="confirm-text">Deseja realmente deletar este post?</p>
@@ -2240,7 +2678,6 @@
     </div>
   </div>
 
-  <!-- MODAL DE CONFIRMAÇÃO PARA REABRIR SALA FINALIZADA -->
   <div class="confirm-backdrop" id="confirm-unfinish-modal" onclick="fecharConfirmacaoReabrir()">
     <div class="confirm-box" onclick="event.stopPropagation()">
       <p class="confirm-text">Tem certeza que deseja reabrir esta sala e sair do modo Finalizado?</p>
@@ -2251,7 +2688,6 @@
     </div>
   </div>
 
-  <!-- MODAL DE EXPORTAÇÃO COM SELEÇÃO DE SALAS -->
   <div class="confirm-backdrop" id="export-modal" onclick="fecharModalExportar()">
     <div class="confirm-box" onclick="event.stopPropagation()">
       <div class="export-header">
@@ -2270,13 +2706,11 @@
     </div>
   </div>
 
-  <!-- JANELINHA DISCRETA DE DESFAZER (CANTO SUPERIOR DIREITO) -->
   <div id="undo-toast" role="status" aria-live="polite">
     <span>Post deletado.</span>
     <button type="button" id="btn-undo-delete" onclick="desfazerDelete()">Desfazer</button>
   </div>
 
-  <!-- JANELINHA DISCRETA DE STATUS DA TRADUÇÃO (CANTO SUPERIOR DIREITO) -->
   <div id="translate-toast" role="status" aria-live="polite">
     <svg viewBox="0 0 24 24">
       <polyline points="20 6 9 17 4 12"></polyline>
@@ -2284,7 +2718,6 @@
     <span id="translate-toast-text">Tudo traduzido!</span>
   </div>
 
-  <!-- GAVETA LATERAL (MENU DE 3 LINHAS) -->
   <div class="drawer-backdrop" id="drawer-backdrop" onclick="fecharDrawer()"></div>
   <aside class="side-drawer" id="side-drawer">
     <div class="drawer-header">
@@ -2297,7 +2730,6 @@
       <button type="button" class="drawer-btn" onclick="document.getElementById('import-file').click(); fecharDrawer();">Abrir Backup</button>
     </div>
 
-    <!-- Tradutor Adaptativo com IA (Opcional) -->
     <div class="drawer-translator-box">
       <div class="drawer-translator-title">
         <span class="status-dot" id="apiStatusDot"></span>
@@ -2310,7 +2742,7 @@
       </div>
     </div>
 
-    <div class="drawer-footer">Versão: 1.0.1</div>
+    <div class="drawer-footer">Versão: 1.0.0</div>
   </aside>
 
   <!-- SALA 1: MENU DE SALAS / PROJETOS -->
@@ -2321,6 +2753,34 @@
 
   <!-- SALA 2: ROTEIRO DA SALA SELECIONADA -->
   <section id="script-view">
+    <!-- Player do YouTube no canto superior direito, recolhendo para a parede direita -->
+    <div id="yt-floating-dock">
+      <button type="button" class="yt-collapse-tab" id="btn-yt-collapse" title="Recolher / Mostrar vídeo" onclick="alternarRecolherYoutube()">
+        <svg viewBox="0 0 24 24">
+          <polyline points="9 6 15 12 9 18"></polyline>
+        </svg>
+      </button>
+      <div class="yt-window-panel" id="yt-window-panel">
+        <div class="yt-resize-handle" id="yt-resize-handle" title="Arraste para redimensionar o vídeo">⤢</div>
+        <div class="yt-screen-box">
+          <div id="yt-player-mount"></div>
+        </div>
+        <div class="yt-controls-row">
+          <button type="button" class="yt-ctrl-btn" title="Voltar 5 segundos" onclick="ytPular(-5)">-5s</button>
+          <button type="button" class="yt-ctrl-btn primary" id="btn-yt-playpause" title="Reproduzir / Pausar" onclick="ytAlternarPlayPause()">
+            <svg id="icon-yt-play" viewBox="0 0 24 24">
+              <polygon points="7 5 19 12 7 19 7 5"></polygon>
+            </svg>
+            <svg id="icon-yt-pause" viewBox="0 0 24 24" style="display: none;">
+              <rect x="6" y="5" width="4" height="14" rx="1"></rect>
+              <rect x="14" y="5" width="4" height="14" rx="1"></rect>
+            </svg>
+          </button>
+          <button type="button" class="yt-ctrl-btn" title="Avançar 5 segundos" onclick="ytPular(5)">+5s</button>
+        </div>
+      </div>
+    </div>
+
     <div id="cast-panel">
       <div class="cast-inner">
         <div class="cast-header">
@@ -2338,69 +2798,87 @@
       <main id="chat-container"></main>
     </div>
 
-    <section id="input-area">
-      <div class="quick-actions-wrapper" id="quick-actions-wrapper">
-        <button type="button" class="quick-action-btn" id="btn-quick-blink" title="Personagem Piscou" onclick="abrirMenuAcaoRapida('blink', event)">
-          <svg viewBox="0 0 24 24">
-            <path d="M3 10c2.2 3.2 5.4 5 9 5s6.8-1.8 9-5"></path>
-            <line x1="6.5" y1="13.5" x2="5" y2="16"></line>
-            <line x1="12" y1="15" x2="12" y2="18"></line>
-            <line x1="17.5" y1="13.5" x2="19" y2="16"></line>
-          </svg>
-        </button>
+    <!-- Barra de Ações Inferior com Seta de Recolher + Mini-barra de Time quando recolhida e vídeo ativo -->
+    <div id="input-dock">
+      <button type="button" id="input-collapse-btn" title="Recolher / Mostrar barra de ações" onclick="alternarRecolherInput()">
+        <svg viewBox="0 0 24 24">
+          <polyline points="6 9 12 15 18 9"></polyline>
+        </svg>
+      </button>
 
-        <button type="button" class="quick-action-btn" id="btn-quick-mouth" title="Personagem Abriu levemente a Boca" onclick="abrirMenuAcaoRapida('mouth', event)">
-          <svg viewBox="0 0 24 24">
-            <path d="M4 12c2.5-2.5 5.2-3.5 8-3.5s5.5 1 8 3.5"></path>
-            <path d="M4 12c2.5 2.8 5.2 4 8 4s5.5-1.2 8-4"></path>
-            <ellipse cx="12" cy="12" rx="3.2" ry="1.4"></ellipse>
-          </svg>
-        </button>
-
-        <button type="button" class="quick-action-btn" id="btn-speech-mode" title="Modo atual: Fala (clique para Pensamento)" onclick="alternarModoFala()">
-          <svg id="icon-speech-talk" viewBox="0 0 24 24">
-            <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
-          </svg>
-          <svg id="icon-speech-think" viewBox="0 0 24 24" style="display: none;">
-            <path d="M18 10h-1.26A6 6 0 1 0 6 12h12a3.5 3.5 0 0 0 0-7"></path>
-            <path d="M6.5 15h10.5a3 3 0 0 0 .5-5.96"></path>
-            <circle cx="8" cy="18.5" r="1.3"></circle>
-            <circle cx="5.2" cy="21" r="0.8"></circle>
-          </svg>
-        </button>
-
-        <div class="quick-cast-popover" id="quick-cast-popover">
-          <div class="quick-cast-title" id="quick-cast-title">Selecionar personagem</div>
-          <div class="quick-cast-list" id="quick-cast-list"></div>
-        </div>
+      <div id="collapsed-time-strip">
+        <span class="collapsed-time-label">TIME</span>
+        <span id="collapsed-time-display">00:00</span>
+        <button type="button" class="btn-sync-time" id="btn-sync-time-collapsed" title="Pegar tempo atual do vídeo" onclick="capturarTimeDoYoutube()">T</button>
       </div>
 
-      <form id="script-form">
-        <div class="name-row">
-          <div class="name-wrapper">
-            <div class="name-bar" id="name-bar" onclick="inputNome.focus()">
-              <div class="name-chips" id="name-chips"></div>
-              <input type="text" id="input-nome" placeholder="Nome" autocomplete="off" />
-            </div>
-            <div id="oc-dropdown" class="oc-dropdown"></div>
+      <section id="input-area">
+        <div class="quick-actions-wrapper" id="quick-actions-wrapper">
+          <button type="button" class="quick-action-btn" id="btn-quick-blink" title="Personagem Piscou" onclick="abrirMenuAcaoRapida('blink', event)">
+            <svg viewBox="0 0 24 24">
+              <path d="M3 10c2.2 3.2 5.4 5 9 5s6.8-1.8 9-5"></path>
+              <line x1="6.5" y1="13.5" x2="5" y2="16"></line>
+              <line x1="12" y1="15" x2="12" y2="18"></line>
+              <line x1="17.5" y1="13.5" x2="19" y2="16"></line>
+            </svg>
+          </button>
+
+          <button type="button" class="quick-action-btn" id="btn-quick-mouth" title="Personagem Abriu levemente a Boca" onclick="abrirMenuAcaoRapida('mouth', event)">
+            <svg viewBox="0 0 24 24">
+              <path d="M4 12c2.5-2.5 5.2-3.5 8-3.5s5.5 1 8 3.5"></path>
+              <path d="M4 12c2.5 2.8 5.2 4 8 4s5.5-1.2 8-4"></path>
+              <ellipse cx="12" cy="12" rx="3.2" ry="1.4"></ellipse>
+            </svg>
+          </button>
+
+          <button type="button" class="quick-action-btn" id="btn-speech-mode" title="Modo atual: Fala (clique para Pensamento)" onclick="alternarModoFala()">
+            <svg id="icon-speech-talk" viewBox="0 0 24 24">
+              <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
+            </svg>
+            <svg id="icon-speech-think" viewBox="0 0 24 24" style="display: none;">
+              <path d="M18 10h-1.26A6 6 0 1 0 6 12h12a3.5 3.5 0 0 0 0-7"></path>
+              <path d="M6.5 15h10.5a3 3 0 0 0 .5-5.96"></path>
+              <circle cx="8" cy="18.5" r="1.3"></circle>
+              <circle cx="5.2" cy="21" r="0.8"></circle>
+            </svg>
+          </button>
+
+          <div class="quick-cast-popover" id="quick-cast-popover">
+            <div class="quick-cast-title" id="quick-cast-title">Selecionar personagem</div>
+            <div class="quick-cast-list" id="quick-cast-list"></div>
           </div>
-          <button type="button" id="btn-add-speaker" class="btn-speaker-action" title="Adicionar personagem na caixa">+</button>
         </div>
 
-        <input type="text" id="input-time" inputmode="numeric" maxlength="5" placeholder="00:00" autocomplete="off" required />
+        <form id="script-form">
+          <div class="name-row">
+            <div class="name-wrapper">
+              <div class="name-bar" id="name-bar" onclick="inputNome.focus()">
+                <div class="name-chips" id="name-chips"></div>
+                <input type="text" id="input-nome" placeholder="Nome" autocomplete="off" />
+              </div>
+              <div id="oc-dropdown" class="oc-dropdown"></div>
+            </div>
+            <button type="button" id="btn-add-speaker" class="btn-speaker-action" title="Adicionar personagem na caixa">+</button>
+          </div>
 
-        <div class="full-row">
-          <textarea id="input-acao" placeholder="Ação" required></textarea>
-        </div>
+          <div class="time-input-group">
+            <input type="text" id="input-time" inputmode="numeric" maxlength="5" placeholder="00:00" autocomplete="off" required />
+            <button type="button" class="btn-sync-time" id="btn-sync-time" title="Pegar tempo atual do vídeo" onclick="capturarTimeDoYoutube()">T</button>
+          </div>
 
-        <div class="full-row">
-          <textarea id="input-falas" placeholder="Falas"></textarea>
-          <button type="submit" id="btn-post">Postar</button>
-        </div>
+          <div class="full-row">
+            <textarea id="input-acao" placeholder="Ação" required></textarea>
+          </div>
 
-        <span id="error-msg">Preencha Nome, Ação e Time (00:00) antes de postar!</span>
-      </form>
-    </section>
+          <div class="full-row">
+            <textarea id="input-falas" placeholder="Falas"></textarea>
+            <button type="submit" id="btn-post">Postar</button>
+          </div>
+
+          <span id="error-msg">Preencha Nome, Ação e Time (00:00) antes de postar!</span>
+        </form>
+      </section>
+    </div>
   </section>
 
   <script>
@@ -2415,6 +2893,25 @@
     const roomToolsWrapper = document.getElementById('room-tools-wrapper');
     const btnRoomTools = document.getElementById('btn-room-tools');
     const roomToolsPopover = document.getElementById('room-tools-popover');
+
+    const ytFloatingDock = document.getElementById('yt-floating-dock');
+    const ytWindowPanel = document.getElementById('yt-window-panel');
+    const ytResizeHandle = document.getElementById('yt-resize-handle');
+    const ytLinkPopover = document.getElementById('yt-link-popover');
+    const btnYtLink = document.getElementById('btn-yt-link');
+    const ytUrlInput = document.getElementById('yt-url-input');
+    const ytSavedList = document.getElementById('yt-saved-list');
+    const btnYtRemove = document.getElementById('btn-yt-remove');
+    const ytFeedback = document.getElementById('yt-feedback');
+    const btnYtPlayPause = document.getElementById('btn-yt-playpause');
+    const iconYtPlay = document.getElementById('icon-yt-play');
+    const iconYtPause = document.getElementById('icon-yt-pause');
+    const btnSyncTime = document.getElementById('btn-sync-time');
+    const btnSyncTimeCollapsed = document.getElementById('btn-sync-time-collapsed');
+
+    const inputDock = document.getElementById('input-dock');
+    const inputCollapseBtn = document.getElementById('input-collapse-btn');
+    const collapsedTimeDisplay = document.getElementById('collapsed-time-display');
 
     const drawerBackdrop = document.getElementById('drawer-backdrop');
     const sideDrawer = document.getElementById('side-drawer');
@@ -2504,7 +3001,354 @@
     let salasExpandidas = new Set();
     let thumbAlvoSalaId = null;
 
-    /* ================= MENU VERTICAL (3 LINHAS HORIZONTAIS) DO CABEÇALHO DA SALA ================= */
+    /* ================= REDIMENSIONAMENTO DO PLAYER NO PC ================= */
+    const STORAGE_KEY_YT_WIDTH = 'ocNoteYtWidth';
+
+    function aplicarLarguraYtSalva() {
+      if (window.innerWidth <= 600) {
+        ytWindowPanel.style.width = '';
+        return;
+      }
+      const salva = parseInt(localStorage.getItem(STORAGE_KEY_YT_WIDTH), 10);
+      if (salva && salva >= 220) {
+        const max = Math.max(220, window.innerWidth - 38);
+        ytWindowPanel.style.width = `${Math.min(salva, max)}px`;
+      }
+    }
+
+    (function iniciarResizeYoutube() {
+      if (!ytResizeHandle || !ytWindowPanel) return;
+      let redimensionando = false;
+      let startX = 0;
+      let startWidth = 0;
+
+      ytResizeHandle.addEventListener('pointerdown', (e) => {
+        if (window.innerWidth <= 600) return;
+        e.preventDefault();
+        redimensionando = true;
+        startX = e.clientX;
+        startWidth = ytWindowPanel.getBoundingClientRect().width;
+        ytResizeHandle.setPointerCapture(e.pointerId);
+      });
+
+      ytResizeHandle.addEventListener('pointermove', (e) => {
+        if (!redimensionando) return;
+        const deltaX = startX - e.clientX;
+        const max = Math.max(220, window.innerWidth - 38);
+        const novaLargura = Math.max(220, Math.min(max, Math.round(startWidth + deltaX)));
+        ytWindowPanel.style.width = `${novaLargura}px`;
+      });
+
+      const encerrar = () => {
+        if (!redimensionando) return;
+        redimensionando = false;
+        const larguraFinal = Math.round(ytWindowPanel.getBoundingClientRect().width);
+        try {
+          localStorage.setItem(STORAGE_KEY_YT_WIDTH, String(larguraFinal));
+        } catch (err) {}
+      };
+
+      ytResizeHandle.addEventListener('pointerup', encerrar);
+      ytResizeHandle.addEventListener('pointercancel', encerrar);
+    })();
+
+    window.addEventListener('resize', aplicarLarguraYtSalva);
+    aplicarLarguraYtSalva();
+
+    /* ================= SETA DA BARRA DE AÇÕES + MINI-BARRA DE TIME ================= */
+    function sincronizarDisplayTime() {
+      collapsedTimeDisplay.textContent = inputTime.value.trim() || '00:00';
+    }
+
+    function definirInputRecolhido(recolhido) {
+      inputDock.classList.toggle('collapsed', recolhido);
+      inputCollapseBtn.title = recolhido ? 'Mostrar barra de ações' : 'Recolher barra de ações';
+      if (recolhido) fecharMenuAcaoRapida();
+      sincronizarDisplayTime();
+    }
+
+    function alternarRecolherInput() {
+      const vaiRecolher = !inputDock.classList.contains('collapsed');
+      definirInputRecolhido(vaiRecolher);
+    }
+
+    /* ================= PLAYER DO YOUTUBE & SINCRONIZAÇÃO ================= */
+    let ytPlayer = null;
+    let ytApiReady = false;
+    let ytApiCarregando = false;
+    let ytVideoPendente = null;
+
+    function extrairIdYoutube(url) {
+      if (!url) return null;
+      const limpo = url.trim();
+      if (/^[a-zA-Z0-9_-]{11}$/.test(limpo)) return limpo;
+      const match = limpo.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+      return match ? match[1] : null;
+    }
+
+    function garantirLinksYoutubeSala(sala) {
+      if (!sala) return;
+      if (!Array.isArray(sala.ytLinks)) {
+        sala.ytLinks = [];
+      }
+      if (sala.ytVideoId && sala.ytUrl && !sala.ytLinks.some(l => l.videoId === sala.ytVideoId)) {
+        sala.ytLinks.unshift({ url: sala.ytUrl, videoId: sala.ytVideoId });
+      }
+    }
+
+    function renderizarLinksSalvosYoutube() {
+      const sala = getSalaAtual();
+      if (!ytSavedList || !sala) return;
+      garantirLinksYoutubeSala(sala);
+
+      if (sala.ytLinks.length === 0) {
+        ytSavedList.style.display = 'none';
+        ytSavedList.innerHTML = '';
+        return;
+      }
+
+      ytSavedList.style.display = 'flex';
+      ytSavedList.innerHTML = '';
+
+      sala.ytLinks.forEach((link, idx) => {
+        const row = document.createElement('div');
+        row.className = 'yt-saved-item';
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'yt-saved-btn' + (sala.ytVideoId === link.videoId ? ' active' : '');
+        btn.textContent = link.url;
+        btn.title = link.url;
+        btn.onclick = () => {
+          sala.ytUrl = link.url;
+          sala.ytVideoId = link.videoId;
+          salvarLocal();
+          inicializarOuTrocarVideoYoutube(link.videoId);
+          renderizarLinksSalvosYoutube();
+          fecharMenuSala();
+        };
+
+        const del = document.createElement('button');
+        del.type = 'button';
+        del.className = 'yt-saved-del';
+        del.title = 'Remover link salvo';
+        del.textContent = '×';
+        del.onclick = (e) => {
+          e.stopPropagation();
+          const eraAtual = sala.ytVideoId === link.videoId;
+          sala.ytLinks.splice(idx, 1);
+          if (eraAtual) {
+            delete sala.ytUrl;
+            delete sala.ytVideoId;
+            inicializarOuTrocarVideoYoutube(null);
+          }
+          salvarLocal();
+          renderizarLinksSalvosYoutube();
+        };
+
+        row.appendChild(btn);
+        row.appendChild(del);
+        ytSavedList.appendChild(row);
+      });
+    }
+
+    function formatarSegundosMMSS(segundos) {
+      const total = Math.max(0, Math.floor(Number(segundos) || 0));
+      const min = Math.floor(total / 60);
+      const seg = total % 60;
+      return `${String(min).padStart(2, '0')}:${String(seg).padStart(2, '0')}`;
+    }
+
+    function carregarApiYoutube(callback) {
+      if (ytApiReady && window.YT && window.YT.Player) {
+        callback();
+        return;
+      }
+      ytVideoPendente = callback;
+      if (ytApiCarregando) return;
+      ytApiCarregando = true;
+      const tag = document.createElement('script');
+      tag.src = 'https://www.youtube.com/iframe_api';
+      document.head.appendChild(tag);
+    }
+
+    window.onYouTubeIframeAPIReady = function() {
+      ytApiReady = true;
+      if (ytVideoPendente) {
+        const fn = ytVideoPendente;
+        ytVideoPendente = null;
+        fn();
+      }
+    };
+
+    function capturarTimeDoYoutube() {
+      if (!ytPlayer || typeof ytPlayer.getCurrentTime !== 'function') return;
+      if (timeTravadoEmC()) return;
+      inputTime.value = formatarSegundosMMSS(ytPlayer.getCurrentTime());
+      sincronizarDisplayTime();
+    }
+
+    function atualizarEstadoBotoesSync(ativo) {
+      if (btnSyncTime) btnSyncTime.disabled = !ativo;
+      if (btnSyncTimeCollapsed) btnSyncTimeCollapsed.disabled = !ativo;
+    }
+
+    function atualizarBotaoPlayPause() {
+      const tocando = ytPlayer && typeof ytPlayer.getPlayerState === 'function' && ytPlayer.getPlayerState() === 1;
+      iconYtPlay.style.display = tocando ? 'none' : 'block';
+      iconYtPause.style.display = tocando ? 'block' : 'none';
+      btnYtPlayPause.title = tocando ? 'Pausar' : 'Reproduzir';
+    }
+
+    function inicializarOuTrocarVideoYoutube(videoId) {
+      if (!videoId) {
+        if (ytPlayer && typeof ytPlayer.stopVideo === 'function') {
+          try { ytPlayer.stopVideo(); } catch (e) {}
+        }
+        ytFloatingDock.classList.remove('has-video');
+        inputDock.classList.remove('video-active');
+        btnYtLink.classList.remove('active');
+        btnYtRemove.style.display = 'none';
+        atualizarEstadoBotoesSync(false);
+        atualizarBotaoPlayPause();
+        return;
+      }
+
+      ytFloatingDock.classList.add('has-video');
+      ytFloatingDock.classList.remove('collapsed');
+      inputDock.classList.add('video-active');
+      btnYtLink.classList.add('active');
+      btnYtRemove.style.display = 'block';
+      atualizarEstadoBotoesSync(true);
+      aplicarLarguraYtSalva();
+      sincronizarDisplayTime();
+
+      carregarApiYoutube(() => {
+        if (ytPlayer && typeof ytPlayer.cueVideoById === 'function') {
+          ytPlayer.cueVideoById(videoId);
+          atualizarBotaoPlayPause();
+          return;
+        }
+        ytPlayer = new YT.Player('yt-player-mount', {
+          videoId: videoId,
+          playerVars: {
+            rel: 0,
+            modestbranding: 1,
+            playsinline: 1
+          },
+          events: {
+            onReady: () => {
+              atualizarBotaoPlayPause();
+            },
+            onStateChange: () => {
+              atualizarBotaoPlayPause();
+            }
+          }
+        });
+      });
+    }
+
+    function ytPular(segundos) {
+      if (!ytPlayer || typeof ytPlayer.getCurrentTime !== 'function') return;
+      const destino = Math.max(0, ytPlayer.getCurrentTime() + segundos);
+      ytPlayer.seekTo(destino, true);
+    }
+
+    function ytAlternarPlayPause() {
+      if (!ytPlayer || typeof ytPlayer.getPlayerState !== 'function') return;
+      const state = ytPlayer.getPlayerState();
+      if (state === 1) {
+        ytPlayer.pauseVideo();
+      } else {
+        ytPlayer.playVideo();
+      }
+    }
+
+    function alternarRecolherYoutube() {
+      ytFloatingDock.classList.toggle('collapsed');
+    }
+
+    function fecharPopoverYoutube() {
+      ytLinkPopover.classList.remove('open');
+      ytFeedback.style.display = 'none';
+    }
+
+    function aoClicarBotaoYoutube(e) {
+      e.stopPropagation();
+      const sala = getSalaAtual();
+      if (!sala) return;
+      themePicker.classList.remove('open');
+      fecharBusca();
+      bgMenu.classList.remove('open');
+      fecharMenuAcaoRapida();
+
+      const abriu = ytLinkPopover.classList.toggle('open');
+      ytFeedback.style.display = 'none';
+      if (abriu) {
+        ytUrlInput.value = sala.ytUrl || '';
+        btnYtRemove.style.display = sala.ytVideoId ? 'block' : 'none';
+        renderizarLinksSalvosYoutube();
+        setTimeout(() => ytUrlInput.focus(), 50);
+      }
+    }
+
+    function salvarLinkYoutube() {
+      const sala = getSalaAtual();
+      if (!sala) return;
+      const raw = ytUrlInput.value.trim();
+      const videoId = extrairIdYoutube(raw);
+      if (!videoId) {
+        ytFeedback.style.display = 'block';
+        return;
+      }
+      ytFeedback.style.display = 'none';
+      garantirLinksYoutubeSala(sala);
+      if (!sala.ytLinks.some(l => l.videoId === videoId)) {
+        sala.ytLinks.unshift({ url: raw, videoId: videoId });
+      }
+      sala.ytUrl = raw;
+      sala.ytVideoId = videoId;
+      salvarLocal();
+      inicializarOuTrocarVideoYoutube(videoId);
+      renderizarLinksSalvosYoutube();
+      fecharMenuSala();
+    }
+
+    function removerLinkYoutube() {
+      const sala = getSalaAtual();
+      if (!sala) return;
+      delete sala.ytUrl;
+      delete sala.ytVideoId;
+      ytUrlInput.value = '';
+      salvarLocal();
+      inicializarOuTrocarVideoYoutube(null);
+      renderizarLinksSalvosYoutube();
+      fecharMenuSala();
+    }
+
+    function irParaTempoDoPost(timeStr) {
+      if (!ytPlayer || typeof ytPlayer.seekTo !== 'function') return;
+      const match = String(timeStr || '').match(/^(\d{2}):(\d{2})$/);
+      if (!match) return;
+      const segs = parseInt(match[1], 10) * 60 + parseInt(match[2], 10);
+      ytFloatingDock.classList.remove('collapsed');
+      ytPlayer.seekTo(segs, true);
+    }
+
+    ytUrlInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        salvarLinkYoutube();
+      } else if (e.key === 'Escape') {
+        fecharPopoverYoutube();
+      }
+    });
+
+    ytUrlInput.addEventListener('input', () => {
+      ytFeedback.style.display = 'none';
+    });
+
+    /* ================= MENU VERTICAL DO CABEÇALHO ================= */
     function aoClicarMenuSala(e) {
       e.stopPropagation();
       themePicker.classList.remove('open');
@@ -2514,6 +3358,7 @@
       btnRoomTools.classList.toggle('active', abriu);
       if (!abriu) {
         fecharBusca();
+        fecharPopoverYoutube();
         bgMenu.classList.remove('open');
       }
     }
@@ -2522,10 +3367,11 @@
       roomToolsPopover.classList.remove('open');
       btnRoomTools.classList.remove('active');
       fecharBusca();
+      fecharPopoverYoutube();
       bgMenu.classList.remove('open');
     }
 
-    /* ================= TRADUTOR ADAPTATIVO PT → EN (EM LOTES DE 5) ================= */
+    /* ================= TRADUTOR ADAPTATIVO ================= */
     const STORAGE_KEY_GEMINI = 'ocnote_gemini_api_key';
 
     const GIRIAS_PT_PARA_NATURAL = [
@@ -2816,7 +3662,7 @@
       }
     }
 
-    /* ================= MODO CLARO / NOTURNO (SOL & LUA) ================= */
+    /* ================= MODO CLARO / NOTURNO ================= */
     function aplicarModoClaroNoturno(modo) {
       const claro = modo === 'light';
       document.body.classList.toggle('light-mode', claro);
@@ -2841,7 +3687,7 @@
     const modoSalvo = localStorage.getItem('ocNoteThemeMode') || 'dark';
     aplicarModoClaroNoturno(modoSalvo);
 
-    /* ================= ESTADO FINALIZADO DA SALA ================= */
+    /* ================= ESTADO FINALIZADO ================= */
     function aplicarEstadoFinalizado(sala) {
       const finalizada = Boolean(sala && sala.finalizada);
 
@@ -2852,7 +3698,7 @@
 
       if (finalizada) {
         modoAnalise = true;
-        inputArea.classList.add('hidden');
+        definirInputRecolhido(true);
         castPanel.classList.add('hidden');
         btnEditCast.style.display = 'none';
         btnAnalysis.style.display = 'none';
@@ -2863,13 +3709,13 @@
       } else {
         btnAnalysis.style.display = 'inline-flex';
         if (modoAnalise) {
-          inputArea.classList.add('hidden');
+          definirInputRecolhido(true);
           castPanel.classList.add('hidden');
           btnEditCast.style.display = 'none';
           btnAnalysis.classList.add('active');
           btnAnalysis.title = 'Sair da Análise';
         } else {
-          inputArea.classList.remove('hidden');
+          definirInputRecolhido(false);
           btnAnalysis.classList.remove('active');
           btnAnalysis.title = 'Modo Análise';
           if (sala) aplicarVisibilidadeElenco(sala);
@@ -2906,7 +3752,7 @@
       renderizarRoteiro();
     }
 
-    /* ================= THUMBNAIL 16:9 POR SALA NO MENU ================= */
+    /* ================= THUMBNAIL 16:9 ================= */
     function alternarExpansaoSala(id, e) {
       e.stopPropagation();
       if (salasExpandidas.has(id)) {
@@ -2971,7 +3817,7 @@
       aplicarModoFala(modoFala === 'fala' ? 'pensamento' : 'fala');
     }
 
-    /* ================= AÇÕES RÁPIDAS (OLHO FECHADO & BOCA) ================= */
+    /* ================= AÇÕES RÁPIDAS ================= */
     function fecharMenuAcaoRapida() {
       acaoRapidaAtiva = null;
       quickCastPopover.classList.remove('open');
@@ -3061,7 +3907,7 @@
       }
     }
 
-    /* ================= BUSCA POR NÚMERO DO POST (LUPA) ================= */
+    /* ================= BUSCA POR NÚMERO ================= */
     function fecharBusca() {
       searchPopover.classList.remove('open');
       btnSearch.classList.remove('active');
@@ -3071,6 +3917,7 @@
     function aoClicarBotaoBusca(e) {
       e.stopPropagation();
       themePicker.classList.remove('open');
+      fecharPopoverYoutube();
       bgMenu.classList.remove('open');
       fecharMenuAcaoRapida();
 
@@ -3192,7 +4039,7 @@
       ocultarToastDesfazer();
     }
 
-    /* ================= GAVETA LATERAL (MENU DE 3 LINHAS) ================= */
+    /* ================= GAVETA LATERAL ================= */
     function abrirDrawer() {
       atualizarStatusChaveGemini();
       sideDrawer.classList.add('open');
@@ -3204,7 +4051,7 @@
       drawerBackdrop.classList.remove('open');
     }
 
-    /* ================= PLANO DE FUNDO POR SALA ================= */
+    /* ================= PLANO DE FUNDO ================= */
     function aplicarFundoDaSala(sala) {
       if (sala && sala.fundo) {
         chatWrapper.style.backgroundImage = `url("${sala.fundo}")`;
@@ -3224,6 +4071,7 @@
 
       themePicker.classList.remove('open');
       fecharBusca();
+      fecharPopoverYoutube();
       fecharMenuAcaoRapida();
 
       if (sala.fundo) {
@@ -3302,7 +4150,7 @@
       event.target.value = '';
     }
 
-    /* ================= TÍTULO EDITÁVEL DENTRO DA SALA ================= */
+    /* ================= TÍTULO EDITÁVEL ================= */
     roomTitleInput.addEventListener('input', () => {
       const sala = getSalaAtual();
       if (!sala) return;
@@ -3326,6 +4174,7 @@
       inputTime.readOnly = true;
       inputTime.classList.add('locked-c');
       inputTime.required = false;
+      sincronizarDisplayTime();
     }
 
     function destravarTime() {
@@ -3334,6 +4183,7 @@
       inputTime.classList.remove('locked-c');
       inputTime.placeholder = '00:00';
       inputTime.required = true;
+      sincronizarDisplayTime();
     }
 
     function limparContinue() {
@@ -3355,6 +4205,7 @@
       }
       continueAlvoIndex = index;
       travarTimeEmC();
+      definirInputRecolhido(false);
       renderizarRoteiro();
       inputNome.focus();
     }
@@ -3369,6 +4220,7 @@
       inputFalas.value = '';
       resetarCamposNome();
       errorMsg.style.display = 'none';
+      sincronizarDisplayTime();
     }
 
     function editarItem(index) {
@@ -3387,6 +4239,8 @@
 
       if (modoAnalise) {
         alternarModoAnalise();
+      } else {
+        definirInputRecolhido(false);
       }
 
       const item = sala.itens[index];
@@ -3412,13 +4266,14 @@
         inputTime.value = item.time || '';
       }
 
+      sincronizarDisplayTime();
       btnPost.textContent = 'Salvar';
       errorMsg.style.display = 'none';
       renderizarRoteiro();
       inputNome.focus();
     }
 
-    /* ================= BARRA DE NOMES COM QUADRADINHOS (CHIPS) ================= */
+    /* ================= BARRA DE NOMES ================= */
     function renderizarChips() {
       nameChips.innerHTML = '';
 
@@ -3554,20 +4409,20 @@
       fecharMenuAcaoRapida();
 
       if (modoAnalise) {
-        inputArea.classList.add('hidden');
+        definirInputRecolhido(true);
         castPanel.classList.add('hidden');
         btnEditCast.style.display = 'none';
         btnAnalysis.classList.add('active');
         btnAnalysis.title = 'Sair da Análise';
       } else {
-        inputArea.classList.remove('hidden');
+        definirInputRecolhido(false);
         btnAnalysis.classList.remove('active');
         btnAnalysis.title = 'Modo Análise';
         if (sala) aplicarVisibilidadeElenco(sala);
       }
     }
 
-    /* ================= MÁSCARA DE TIME (SÓ NÚMEROS + : FIXO) ================= */
+    /* ================= MÁSCARA DE TIME ================= */
     function timeTravadoEmC() {
       return inputTime.readOnly && inputTime.classList.contains('locked-c');
     }
@@ -3575,6 +4430,7 @@
     inputTime.addEventListener('input', () => {
       if (timeTravadoEmC()) {
         inputTime.value = 'C';
+        sincronizarDisplayTime();
         return;
       }
       const digitos = inputTime.value.replace(/\D/g, '').slice(0, 4);
@@ -3585,6 +4441,7 @@
       } else {
         inputTime.value = digitos;
       }
+      sincronizarDisplayTime();
     });
 
     inputTime.addEventListener('keydown', (e) => {
@@ -3595,6 +4452,7 @@
       if (e.key === 'Backspace' && inputTime.value.endsWith(':') && inputTime.value.length === 3) {
         e.preventDefault();
         inputTime.value = inputTime.value.slice(0, 1);
+        sincronizarDisplayTime();
       }
     });
 
@@ -3736,7 +4594,7 @@
       return salas.find(s => s.id === salaAtualId);
     }
 
-    /* ================= BACKUP SELETIVO (.JSON) ================= */
+    /* ================= BACKUP SELETIVO ================= */
     function limparNomeArquivo(nome) {
       return (nome || '')
         .replace(/[\\/:*?"<>|]+/g, '')
@@ -3890,7 +4748,7 @@
       reader.readAsText(file);
     }
 
-    /* ================= FUNÇÕES DO ELENCO (OCs) ================= */
+    /* ================= ELENCO ================= */
     function atualizarTituloElenco(sala) {
       const preenchidos = sala.personagens.filter(p => p.nome.trim() !== '').length;
       castTitle.textContent = `Elenco (OCs) — ${preenchidos}/${sala.personagens.length}`;
@@ -3980,7 +4838,7 @@
       renderizarElenco();
     }
 
-    /* ================= FUNÇÕES DAS SALAS ================= */
+    /* ================= SALAS ================= */
     function renderizarSalas() {
       roomsGrid.innerHTML = '';
 
@@ -4072,7 +4930,8 @@
         itens: [],
         personagens: [{ nome: '' }, { nome: '' }, { nome: '' }, { nome: '' }, { nome: '' }],
         elencoPronto: false,
-        finalizada: false
+        finalizada: false,
+        ytLinks: []
       };
 
       salas.unshift(novaSala);
@@ -4097,6 +4956,7 @@
       const sala = getSalaAtual();
       if (!sala) return;
       garantirElenco(sala);
+      garantirLinksYoutubeSala(sala);
 
       fecharDrawer();
       fecharMenuSala();
@@ -4122,6 +4982,8 @@
       roomTitleInput.value = sala.nome || '';
 
       aplicarFundoDaSala(sala);
+      inicializarOuTrocarVideoYoutube(sala.ytVideoId || null);
+      renderizarLinksSalvosYoutube();
       renderizarElenco();
       aplicarEstadoFinalizado(sala);
       renderizarRoteiro(true);
@@ -4145,12 +5007,13 @@
       fecharModalExportar();
       ocultarToastDesfazer();
       ocultarToastTraducao();
+      inicializarOuTrocarVideoYoutube(null);
       salaAtualId = null;
       modoAnalise = false;
       limparContinue();
       limparEdicao();
       aplicarFundoDaSala(null);
-      inputArea.classList.remove('hidden');
+      definirInputRecolhido(false);
       btnAnalysis.style.display = 'inline-flex';
       btnAnalysis.classList.remove('active');
       btnAnalysis.title = 'Modo Análise';
@@ -4170,7 +5033,7 @@
       renderizarSalas();
     }
 
-    /* ================= FUNÇÕES DO ROTEIRO ================= */
+    /* ================= ROTEIRO ================= */
     function alternarVisto(index) {
       const sala = getSalaAtual();
       if (!sala || !sala.itens[index]) return;
@@ -4261,6 +5124,11 @@
               </button>`
             : '';
 
+          const timeClickable = !isCont && sala.ytVideoId ? ' clickable' : '';
+          const timeAction = !isCont && sala.ytVideoId
+            ? `title="Ir para ${escapeHTML(item.time)} no vídeo" onclick="irParaTempoDoPost('${escapeHTML(item.time)}')"`
+            : '';
+
           card.innerHTML = `
             <div class="msg-body">
               <div class="msg-header">
@@ -4269,7 +5137,7 @@
                   ${badgePensamento}
                 </div>
                 <div class="msg-meta">
-                  <span class="msg-time${isCont ? ' is-c' : ''}">${escapeHTML(item.time)}</span>
+                  <span class="msg-time${isCont ? ' is-c' : ''}${timeClickable}" ${timeAction}>${escapeHTML(item.time)}</span>
                   <div class="msg-delete-col">
                     <button class="btn-delete" title="Apagar fala" onclick="pedirConfirmacaoDelete(${index})">✖</button>
                     <span class="msg-number">#${postNum}</span>
@@ -4368,6 +5236,7 @@
       } else {
         sala.itens.push({ nome, acao, falas, tipoFala, time, isContinue: false, visto: false });
         inputTime.value = '';
+        sincronizarDisplayTime();
         rolarParaFinal = true;
       }
 
@@ -4410,6 +5279,8 @@
 
     atualizarStatusChaveGemini();
     resetarCamposNome();
+    sincronizarDisplayTime();
+    atualizarEstadoBotoesSync(false);
     renderizarSalas();
   </script>
 
